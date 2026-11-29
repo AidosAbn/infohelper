@@ -255,7 +255,10 @@
     let busy = false;
     let failed = false;
     let storageFailed = false;
+    let selectedDate = "";
     let positionedHourlyDate = "";
+    let renderedForecast = null;
+    let renderedToday = "";
 
     function cityDay(time = Date.now()) {
       const parts = Object.fromEntries(cityDate.formatToParts(time).map((part) => [part.type, part.value]));
@@ -293,19 +296,25 @@
       const hasCurrent = typeof current?.time === "string" && /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/.test(current.time)
         && current.time.slice(0, 10) === days[0].date;
       const hourly = data.hourly;
-      const hours = [];
+      const hoursByDate = new Map(days.map((day) => [day.date, []]));
       if (Array.isArray(hourly?.time)) {
         hourly.time.forEach((time, index) => {
-          if (typeof time === "string" && time.startsWith(`${days[0].date}T`) && /T(?:[01]\d|2[0-3]):00$/.test(time)) {
-            hours.push({ time, temperature: numeric(hourly.temperature_2m?.[index]),
+          if (typeof time !== "string" || !/T(?:[01]\d|2[0-3]):00$/.test(time)) return;
+          const dayHours = hoursByDate.get(time.slice(0, 10));
+          if (dayHours) {
+            dayHours.push({ time, temperature: numeric(hourly.temperature_2m?.[index]),
               code: weatherCode(hourly.weather_code?.[index]), rain: numeric(hourly.precipitation_probability?.[index], 0, 100) });
           }
         });
       }
-      const completeHours = hours.length === 24 && hours.every((hour, index) => hour.time === `${days[0].date}T${String(index).padStart(2, "0")}:00`);
+      const hours = days.flatMap((day) => {
+        const dayHours = hoursByDate.get(day.date);
+        const complete = dayHours.length === 24 && dayHours.every((hour, index) => hour.time === `${day.date}T${String(index).padStart(2, "0")}:00`);
+        return complete ? dayHours : [];
+      });
       return {
         days,
-        hours: completeHours ? hours : [],
+        hours,
         current: {
           temperature: hasCurrent ? numeric(current.temperature_2m) : null,
           feels: hasCurrent ? numeric(current.apparent_temperature) : null,
@@ -326,7 +335,7 @@
     }
 
     function fresh() {
-      return forecast && forecast.hours.length === 24 && Date.now() - fetchedAt < TTL && cityDay(fetchedAt) === cityDay() && forecast.days[0].date === cityDay();
+      return forecast && forecast.hours.length === forecast.days.length * 24 && Date.now() - fetchedAt < TTL && cityDay(fetchedAt) === cityDay() && forecast.days[0].date === cityDay();
     }
 
     function element(tag, className, text) {
@@ -339,12 +348,17 @@
     function renderHours(today) {
       const list = byId("weather-hours");
       const previousScroll = list.scrollLeft;
-      const currentTime = `${today}T${cityHour.format(Date.now())}:00`;
-      const cards = forecast.hours.map((hour) => {
+      const intervalHour = Math.floor(Number(cityHour.format(Date.now())) / 3) * 3;
+      const currentTime = `${today}T${String(intervalHour).padStart(2, "0")}:00`;
+      const hours = forecast.hours.filter((hour) => hour.time.slice(0, 10) === selectedDate && Number(hour.time.slice(11, 13)) % 3 === 0);
+      const heading = byId("weather-hourly-heading");
+      const title = `По часам · ${dayLabel.format(new Date(`${selectedDate}T12:00:00Z`))}`;
+      if (heading.textContent !== title) heading.textContent = title;
+      const cards = hours.map((hour) => {
         const card = element("li", "weather-hour", "");
         const isCurrent = hour.time === currentTime;
         if (isCurrent) card.setAttribute("aria-current", "time");
-        const time = element("time", "", `${hour.time.slice(11)}${isCurrent ? " · сейчас" : ""}`);
+        const time = element("time", "", `${hour.time.slice(11)}${isCurrent ? " · текущий интервал" : ""}`);
         time.dateTime = hour.time;
         const [description] = conditions.get(hour.code) || ["Нет данных"];
         card.append(time, element("strong", "weather-hour-temperature", temperature(hour.temperature)),
@@ -354,13 +368,48 @@
       list.replaceChildren(...cards);
       list.hidden = cards.length === 0;
       byId("weather-hours-empty").hidden = cards.length > 0;
-      if (cards.length && positionedHourlyDate !== forecast.days[0].date) {
-        const currentIndex = forecast.hours.findIndex((hour) => hour.time === currentTime);
+      if (cards.length && positionedHourlyDate !== selectedDate) {
+        const currentIndex = hours.findIndex((hour) => hour.time === currentTime);
         const firstVisible = cards[Math.max(0, currentIndex - 1)];
         list.scrollLeft = firstVisible.offsetLeft - cards[0].offsetLeft;
-        positionedHourlyDate = forecast.days[0].date;
       } else {
         list.scrollLeft = previousScroll;
+      }
+      positionedHourlyDate = cards.length ? selectedDate : "";
+    }
+
+    function renderWeek(today) {
+      const week = byId("weather-week");
+      if (renderedForecast !== forecast || renderedToday !== today) {
+        const focusedDate = document.activeElement?.dataset.weatherDate;
+        week.replaceChildren(...forecast.days.map((day) => {
+          const item = element("li", "", "");
+          const card = element("button", "weather-day", "");
+          card.type = "button";
+          card.dataset.weatherDate = day.date;
+          card.setAttribute("aria-controls", "weather-hours");
+          const date = element("time", "", `${day.date === today ? "Сегодня · " : ""}${dayLabel.format(new Date(`${day.date}T12:00:00Z`))}`);
+          date.dateTime = day.date;
+          if (day.date === today) card.setAttribute("aria-current", "date");
+          const [text, symbol] = conditions.get(day.code) || ["Нет данных", "—"];
+          const image = element("span", "weather-day-icon", symbol);
+          image.setAttribute("aria-hidden", "true");
+          card.append(date, image, element("span", "weather-day-description", text),
+            element("span", "weather-day-max", `Макс. ${temperature(day.max)}`),
+            element("span", "weather-day-min", `Мин. ${temperature(day.min)}`),
+            element("span", "weather-day-rain", `Осадки ${rain(day.rain)}`));
+          item.append(card);
+          return item;
+        }));
+        renderedForecast = forecast;
+        renderedToday = today;
+        if (focusedDate) {
+          const focusedCard = week.querySelector(`[data-weather-date="${focusedDate}"]`) || week.querySelector(`[data-weather-date="${selectedDate}"]`);
+          focusedCard?.focus({ preventScroll: true });
+        }
+      }
+      for (const card of week.querySelectorAll("[data-weather-date]")) {
+        card.setAttribute("aria-pressed", String(card.dataset.weatherDate === selectedDate));
       }
     }
 
@@ -377,6 +426,9 @@
       if (!forecast) return;
       const today = cityDay();
       const first = forecast.days[0];
+      if (!forecast.days.some((day) => day.date === selectedDate)) {
+        selectedDate = first.date;
+      }
       const current = forecast.current;
       const [description, icon] = conditions.get(current.code) || ["Нет данных", "—"];
       byId("weather-today-date").textContent = `${first.date === today ? "Сегодня, " : "Прогноз на "}${dateLabel.format(new Date(`${first.date}T12:00:00Z`))}`;
@@ -391,20 +443,7 @@
       renderHours(today);
       byId("weather-week-heading").textContent = first.date === today ? "На 7 дней" : "Сохранённый прогноз";
       byId("weather-updated").textContent = `Данные получены ${updatedLabel.format(fetchedAt)} · время Алматы`;
-      byId("weather-week").replaceChildren(...forecast.days.map((day) => {
-        const card = element("li", "weather-day", "");
-        const date = element("time", "", `${day.date === today ? "Сегодня · " : ""}${dayLabel.format(new Date(`${day.date}T12:00:00Z`))}`);
-        date.dateTime = day.date;
-        if (day.date === today) card.setAttribute("aria-current", "date");
-        const [text, symbol] = conditions.get(day.code) || ["Нет данных", "—"];
-        const image = element("span", "weather-day-icon", symbol);
-        image.setAttribute("aria-hidden", "true");
-        card.append(date, image, element("p", "weather-day-description", text),
-          element("p", "weather-day-max", `Макс. ${temperature(day.max)}`),
-          element("p", "weather-day-min", `Мин. ${temperature(day.min)}`),
-          element("p", "weather-day-rain", `Осадки ${rain(day.rain)}`));
-        return card;
-      }));
+      renderWeek(today);
     }
 
     let saved;
@@ -436,7 +475,7 @@
         const data = await response.json();
         const decoded = decode(data);
         if (decoded.days[0].date !== cityDay()) throw new Error("Устаревший ответ");
-        if (decoded.hours.length !== 24) throw new Error("Неверный почасовой прогноз");
+        if (decoded.hours.length !== decoded.days.length * 24) throw new Error("Неверный почасовой прогноз");
         forecast = decoded;
         fetchedAt = Date.now();
         failed = false;
@@ -453,6 +492,12 @@
       }
     }
 
+    byId("weather-week").addEventListener("click", (event) => {
+      const card = event.target.closest("[data-weather-date]");
+      if (!card || card.dataset.weatherDate === selectedDate) return;
+      selectedDate = card.dataset.weatherDate;
+      render();
+    });
     button.addEventListener("click", () => refresh(true));
     window.addEventListener("focus", () => refresh());
     window.addEventListener("online", () => refresh());
