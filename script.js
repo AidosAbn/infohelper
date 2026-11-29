@@ -218,6 +218,257 @@
     });
   }
 
+  function initWeather() {
+    const KEY = "infohelper.weather.v1";
+    const ZONE = "Asia/Almaty";
+    const TTL = 30 * 60 * 1000;
+    const endpoint = new URL("https://api.open-meteo.com/v1/forecast");
+    endpoint.search = new URLSearchParams({
+      latitude: "43.25", longitude: "76.95", timezone: ZONE, forecast_days: "7", wind_speed_unit: "ms",
+      current: "temperature_2m,apparent_temperature,weather_code,wind_speed_10m",
+      hourly: "temperature_2m,weather_code,precipitation_probability",
+      daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+    });
+    const panel = document.querySelector(".weather-panel");
+    const button = byId("weather-refresh");
+    const status = byId("weather-status");
+    const cityDate = new Intl.DateTimeFormat("en-CA", { timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
+    const cityHour = new Intl.DateTimeFormat("en-GB", { timeZone: ZONE, hour: "2-digit", hourCycle: "h23" });
+    const dateLabel = new Intl.DateTimeFormat("ru-RU", { timeZone: "UTC", day: "numeric", month: "long" });
+    const dayLabel = new Intl.DateTimeFormat("ru-RU", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+    const updatedLabel = new Intl.DateTimeFormat("ru-RU", { timeZone: ZONE, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+    const decimal = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
+    const conditions = new Map([
+      [0, ["Ясно", "☀"]], [1, ["Преимущественно ясно", "☀"]], [2, ["Переменная облачность", "☁"]], [3, ["Облачно", "☁"]],
+      ...[45, 48].map((code) => [code, ["Туман", "≋"]]),
+      ...[51, 53, 55].map((code) => [code, ["Морось", "☂"]]),
+      ...[56, 57].map((code) => [code, ["Ледяная морось", "☂"]]),
+      ...[61, 63, 65].map((code) => [code, ["Дождь", "☂"]]),
+      ...[66, 67].map((code) => [code, ["Ледяной дождь", "☂"]]),
+      ...[71, 73, 75, 77, 85, 86].map((code) => [code, ["Снег", "❄"]]),
+      ...[80, 81, 82].map((code) => [code, ["Ливень", "☂"]]),
+      ...[95, 97].map((code) => [code, ["Гроза", "ϟ"]]),
+      ...[96, 99].map((code) => [code, ["Гроза с градом", "ϟ"]]),
+    ]);
+    let forecast = null;
+    let fetchedAt = 0;
+    let busy = false;
+    let failed = false;
+    let storageFailed = false;
+    let positionedHourlyDate = "";
+
+    function cityDay(time = Date.now()) {
+      const parts = Object.fromEntries(cityDate.formatToParts(time).map((part) => [part.type, part.value]));
+      return `${parts.year}-${parts.month}-${parts.day}`;
+    }
+
+    function validDate(value) {
+      if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+      const time = Date.parse(`${value}T12:00:00Z`);
+      return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
+    }
+
+    function numeric(value, min = -150, max = 150) {
+      return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max ? value : null;
+    }
+
+    function weatherCode(value) {
+      return Number.isInteger(value) && value >= 0 ? value : null;
+    }
+
+    function decode(data) {
+      const daily = data && data.daily;
+      if (!Array.isArray(daily?.time) || daily.time.length !== 7) throw new Error("Неверный прогноз");
+      const days = daily.time.map((date, index) => {
+        if (!validDate(date) || (index && Date.parse(date) - Date.parse(daily.time[index - 1]) !== 86400000)) {
+          throw new Error("Неверные даты");
+        }
+        const min = numeric(daily.temperature_2m_min?.[index]);
+        const max = numeric(daily.temperature_2m_max?.[index]);
+        if (min !== null && max !== null && min > max) throw new Error("Неверная температура");
+        return { date, min, max, code: weatherCode(daily.weather_code?.[index]), rain: numeric(daily.precipitation_probability_max?.[index], 0, 100) };
+      });
+      if (days.every((day) => day.min === null && day.max === null)) throw new Error("Пустой прогноз");
+      const current = data.current;
+      const hasCurrent = typeof current?.time === "string" && /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/.test(current.time)
+        && current.time.slice(0, 10) === days[0].date;
+      const hourly = data.hourly;
+      const hours = [];
+      if (Array.isArray(hourly?.time)) {
+        hourly.time.forEach((time, index) => {
+          if (typeof time === "string" && time.startsWith(`${days[0].date}T`) && /T(?:[01]\d|2[0-3]):00$/.test(time)) {
+            hours.push({ time, temperature: numeric(hourly.temperature_2m?.[index]),
+              code: weatherCode(hourly.weather_code?.[index]), rain: numeric(hourly.precipitation_probability?.[index], 0, 100) });
+          }
+        });
+      }
+      const completeHours = hours.length === 24 && hours.every((hour, index) => hour.time === `${days[0].date}T${String(index).padStart(2, "0")}:00`);
+      return {
+        days,
+        hours: completeHours ? hours : [],
+        current: {
+          temperature: hasCurrent ? numeric(current.temperature_2m) : null,
+          feels: hasCurrent ? numeric(current.apparent_temperature) : null,
+          wind: hasCurrent ? numeric(current.wind_speed_10m, 0, 200) : null,
+          code: hasCurrent ? weatherCode(current.weather_code) : null,
+        },
+      };
+    }
+
+    function temperature(value) {
+      if (value === null) return "Нет данных";
+      const rounded = Math.round(value) || 0;
+      return `${rounded > 0 ? "+" : rounded < 0 ? "−" : ""}${Math.abs(rounded)} °C`;
+    }
+
+    function rain(value) {
+      return value === null ? "Нет данных" : `${Math.round(value)}%`;
+    }
+
+    function fresh() {
+      return forecast && forecast.hours.length === 24 && Date.now() - fetchedAt < TTL && cityDay(fetchedAt) === cityDay() && forecast.days[0].date === cityDay();
+    }
+
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      node.className = className;
+      node.textContent = text;
+      return node;
+    }
+
+    function renderHours(today) {
+      const list = byId("weather-hours");
+      const previousScroll = list.scrollLeft;
+      const currentTime = `${today}T${cityHour.format(Date.now())}:00`;
+      const cards = forecast.hours.map((hour) => {
+        const card = element("li", "weather-hour", "");
+        const isCurrent = hour.time === currentTime;
+        if (isCurrent) card.setAttribute("aria-current", "time");
+        const time = element("time", "", `${hour.time.slice(11)}${isCurrent ? " · сейчас" : ""}`);
+        time.dateTime = hour.time;
+        const [description] = conditions.get(hour.code) || ["Нет данных"];
+        card.append(time, element("strong", "weather-hour-temperature", temperature(hour.temperature)),
+          element("p", "weather-hour-description", description), element("p", "weather-hour-rain", `Осадки ${rain(hour.rain)}`));
+        return card;
+      });
+      list.replaceChildren(...cards);
+      list.hidden = cards.length === 0;
+      byId("weather-hours-empty").hidden = cards.length > 0;
+      if (cards.length && positionedHourlyDate !== forecast.days[0].date) {
+        const currentIndex = forecast.hours.findIndex((hour) => hour.time === currentTime);
+        const firstVisible = cards[Math.max(0, currentIndex - 1)];
+        list.scrollLeft = firstVisible.offsetLeft - cards[0].offsetLeft;
+        positionedHourlyDate = forecast.days[0].date;
+      } else {
+        list.scrollLeft = previousScroll;
+      }
+    }
+
+    function render() {
+      button.disabled = busy;
+      panel.setAttribute("aria-busy", String(busy));
+      status.dataset.state = failed ? "error" : "ready";
+      const savedView = failed || !fresh() || !navigator.onLine;
+      status.textContent = busy ? (forecast ? "Обновляем погоду…" : "Загружаем погоду…")
+        : failed ? (forecast ? "Сохранённый прогноз. Не удалось обновить погоду." : "Не удалось загрузить погоду")
+        : forecast ? (savedView ? "Сохранённый прогноз. Обновите данные." : "Прогноз для Алматы") : "Загружаем погоду…";
+      byId("weather-content").hidden = !forecast;
+      byId("weather-storage-warning").hidden = !storageFailed;
+      if (!forecast) return;
+      const today = cityDay();
+      const first = forecast.days[0];
+      const current = forecast.current;
+      const [description, icon] = conditions.get(current.code) || ["Нет данных", "—"];
+      byId("weather-today-date").textContent = `${first.date === today ? "Сегодня, " : "Прогноз на "}${dateLabel.format(new Date(`${first.date}T12:00:00Z`))}`;
+      byId("weather-current-label").textContent = savedView ? "На момент обновления" : "Сейчас";
+      byId("weather-temperature").textContent = temperature(current.temperature);
+      byId("weather-description").textContent = description;
+      byId("weather-icon").textContent = icon;
+      byId("weather-feels").textContent = temperature(current.feels);
+      byId("weather-wind").textContent = current.wind === null ? "Нет данных" : `${decimal.format(current.wind)} м/с`;
+      byId("weather-range").textContent = `${temperature(first.min)} … ${temperature(first.max)}`;
+      byId("weather-rain").textContent = rain(first.rain);
+      renderHours(today);
+      byId("weather-week-heading").textContent = first.date === today ? "На 7 дней" : "Сохранённый прогноз";
+      byId("weather-updated").textContent = `Данные получены ${updatedLabel.format(fetchedAt)} · время Алматы`;
+      byId("weather-week").replaceChildren(...forecast.days.map((day) => {
+        const card = element("li", "weather-day", "");
+        const date = element("time", "", `${day.date === today ? "Сегодня · " : ""}${dayLabel.format(new Date(`${day.date}T12:00:00Z`))}`);
+        date.dateTime = day.date;
+        if (day.date === today) card.setAttribute("aria-current", "date");
+        const [text, symbol] = conditions.get(day.code) || ["Нет данных", "—"];
+        const image = element("span", "weather-day-icon", symbol);
+        image.setAttribute("aria-hidden", "true");
+        card.append(date, image, element("p", "weather-day-description", text),
+          element("p", "weather-day-max", `Макс. ${temperature(day.max)}`),
+          element("p", "weather-day-min", `Мин. ${temperature(day.min)}`),
+          element("p", "weather-day-rain", `Осадки ${rain(day.rain)}`));
+        return card;
+      }));
+    }
+
+    let saved;
+    try { saved = localStorage.getItem(KEY); } catch { storageFailed = true; }
+    try {
+      const cached = saved ? JSON.parse(saved) : null;
+      if (cached && typeof cached.fetchedAt === "number" && Number.isFinite(cached.fetchedAt)
+        && cached.fetchedAt > 0 && cached.fetchedAt <= Date.now() + 60000) {
+        const decoded = decode(cached.data);
+        if (decoded.days[0].date === cityDay(cached.fetchedAt)) {
+          forecast = decoded;
+          fetchedAt = cached.fetchedAt;
+        }
+      }
+    } catch {
+      // Негодная копия не мешает загрузить свежий прогноз.
+    }
+
+    async function refresh(force = false) {
+      if (busy) return;
+      if (!force && fresh()) { render(); return; }
+      busy = true;
+      render();
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      try {
+        const response = await fetch(endpoint, { credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", signal: controller.signal });
+        if (!response.ok) throw new Error("Сервис недоступен");
+        const data = await response.json();
+        const decoded = decode(data);
+        if (decoded.days[0].date !== cityDay()) throw new Error("Устаревший ответ");
+        if (decoded.hours.length !== 24) throw new Error("Неверный почасовой прогноз");
+        forecast = decoded;
+        fetchedAt = Date.now();
+        failed = false;
+        try {
+          localStorage.setItem(KEY, JSON.stringify({ fetchedAt, data }));
+          storageFailed = false;
+        } catch { storageFailed = true; }
+      } catch {
+        failed = true;
+      } finally {
+        clearTimeout(timeout);
+        busy = false;
+        render();
+      }
+    }
+
+    button.addEventListener("click", () => refresh(true));
+    window.addEventListener("focus", () => refresh());
+    window.addEventListener("online", () => refresh());
+    window.addEventListener("offline", render);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+    let previousDay = cityDay();
+    setInterval(() => {
+      const nextDay = cityDay();
+      const changed = nextDay !== previousDay;
+      previousDay = nextDay;
+      if (changed && !document.hidden) refresh();
+      else render();
+    }, 60000);
+    refresh();
+  }
+
   function initCalculator() {
     const KEY = "infohelper.calculator.v1";
     const SCALE = 10n ** 10n;
@@ -703,4 +954,5 @@
   initCalculator();
   initNotes();
   initCalendar();
+  initWeather();
 })();

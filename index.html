@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
-    <meta name="description" content="Конвертер долларов и тенге, калькулятор, расчёт скидок, лист заметок и личный календарь. Работает без интернета.">
+    <meta name="description" content="Погода в Алматы на сегодня и неделю, конвертер валют, калькулятор, скидки, заметки и календарь. Личные данные хранятся в браузере.">
     <title>Информация под рукой</title>
     <link rel="stylesheet" href="styles.css">
     <script src="script.js" defer></script>
@@ -12,7 +12,7 @@
   <body>
     <main class="page">
       <header class="page-header">
-        <div class="brand"><span class="brand-mark" aria-hidden="true">₸</span> Личные расчёты</div>
+        <h1 id="weather-heading">Погода в Алматы</h1>
         <div class="header-tools">
           <span class="privacy-note"><span aria-hidden="true" class="status-dot"></span> Данные в этом браузере</span>
           <button id="calendar-toggle" class="mini-calendar" type="button" aria-label="Открыть календарь" aria-haspopup="dialog" aria-controls="calendar-dialog" aria-expanded="false">
@@ -22,11 +22,38 @@
         </div>
       </header>
 
-      <div class="intro">
-        <p class="eyebrow">НА КАЖДЫЙ ДЕНЬ</p>
-        <h1>Информация под рукой</h1>
-        <p class="intro-text">Перевести валюту. Узнать цену со скидкой. Запомнить важное.</p>
-      </div>
+      <section class="weather-panel" aria-labelledby="weather-heading" aria-busy="true">
+        <div class="weather-toolbar">
+          <p id="weather-status" class="weather-status" role="status">Загружаем погоду…</p>
+          <button id="weather-refresh" class="quiet-button" type="button" disabled>Обновить</button>
+        </div>
+        <div id="weather-content" hidden>
+          <div class="weather-today">
+            <div>
+              <h2 id="weather-today-date"></h2>
+              <p id="weather-current-label" class="weather-current-label">Сейчас</p>
+              <div class="weather-temperature-line"><span id="weather-icon" class="weather-icon" aria-hidden="true"></span><strong id="weather-temperature" class="weather-temperature"></strong></div>
+              <p id="weather-description" class="weather-description"></p>
+            </div>
+            <dl class="weather-details">
+              <div><dt>Ощущается как</dt><dd id="weather-feels"></dd></div>
+              <div><dt>Ветер</dt><dd id="weather-wind"></dd></div>
+              <div><dt>Мин. / макс. за день</dt><dd id="weather-range"></dd></div>
+              <div><dt>Вероятность осадков</dt><dd id="weather-rain"></dd></div>
+            </dl>
+            <div class="weather-hourly-block">
+              <div class="weather-hourly-heading"><h3 id="weather-hourly-heading">По часам</h3><span>Время Алматы</span></div>
+              <ul id="weather-hours" class="weather-hours" tabindex="0" aria-labelledby="weather-hourly-heading"></ul>
+              <p id="weather-hours-empty" class="field-hint" hidden>Нет почасовых данных для этой даты.</p>
+            </div>
+          </div>
+          <h2 id="weather-week-heading" class="weather-week-heading">На 7 дней</h2>
+          <ul id="weather-week" class="weather-week" aria-labelledby="weather-week-heading"></ul>
+          <p id="weather-updated" class="weather-updated"></p>
+        </div>
+        <p id="weather-storage-warning" class="field-error" role="status" hidden>Сохранить прогноз для просмотра без интернета не удалось.</p>
+        <p class="weather-source">Источник: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a><span aria-hidden="true">·</span><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a><span>Температуры округлены</span></p>
+      </section>
 
       <p id="storage-warning" class="notice" role="status" hidden>Браузер не разрешил сохранить данные. Расчёты и календарь работают, но после обновления данные могут исчезнуть.</p>
       <noscript><p class="notice">Включите JavaScript в браузере, чтобы пользоваться расчётами.</p></noscript>
@@ -156,7 +183,7 @@
         </section>
       </div>
 
-      <footer class="page-footer"><span aria-hidden="true">✓</span> Работает без интернета. Корректные данные сохраняются автоматически.</footer>
+      <footer class="page-footer"><span aria-hidden="true">✓</span> Расчёты и заметки работают без интернета. Для свежей погоды нужна сеть.</footer>
     </main>
 
     <dialog id="calendar-dialog" class="calendar-dialog" aria-labelledby="calendar-heading" aria-describedby="calendar-description">
