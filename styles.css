@@ -31,8 +31,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); font-weight: 700; letter-spacing: -1.2px; line-height: 1.2; }
 .intro-text { margin: 14px 0 0; color: #626e7c; font-size: 15px; line-height: 1.65; }
 .notice { padding: 16px 20px; border: 1px solid #e4c889; border-radius: 12px; background: #fff7e5; color: #6e4a0a; font-size: 14px; line-height: 1.6; }
-.calculators { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
-.calculator-column { display: grid; gap: 24px; min-width: 0; }
+.calculators { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "converter discount" "calculator notes"; gap: 24px; align-items: start; }
+.converter-card { grid-area: converter; }
+.discount-card { grid-area: discount; }
+.basic-calculator { grid-area: calculator; }
+.notes-card { grid-area: notes; align-self: stretch; }
 .calculator { min-width: 0; display: flex; flex-direction: column; padding: 28px; background: #fff; border: 1px solid #e1e5eb; border-radius: 20px; box-shadow: 0 4px 20px #20355805; }
 .card-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
 .card-icon { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; flex: 0 0 auto; font-size: 24px; font-weight: 650; }
@@ -84,6 +87,15 @@ input[aria-invalid="true"] { border-color: #b33b35; }
 .calculator-keys .calculator-operation[aria-pressed="true"] { border-color: #285ac2; background: #dce7fc; }
 .calculator-keys .calculator-equals { border-color: #285ac2; background: #285ac2; color: white; }
 .calculator-keys .calculator-equals:hover { background: #214fae; }
+.notes-icon { background: #fff4df; color: #8a6326; }
+.notes-field { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.notes-input { display: block; width: 100%; height: 300px; min-height: 240px; flex: 1; padding: 14px 16px; border: 1px solid #d9cfba; border-radius: 10px; background: #fffdf7; color: #1d2b3e; font-size: 16px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; resize: vertical; }
+.notes-input::placeholder { color: #788391; opacity: 1; }
+.notes-input:hover { border-color: #ad9d7d; }
+.notes-input:focus { border-color: #4275c6; }
+.notes-status { margin: 12px 0 0; }
+.notes-status[data-state="saved"] { color: #277052; }
+.notes-status[data-state="error"] { color: #ac302b; }
 .page-footer { display: flex; justify-content: center; align-items: baseline; gap: 7px; margin-top: 28px; color: #637080; font-size: 12px; line-height: 1.7; }
 .page-footer span { color: #2b8265; }
 
@@ -179,8 +191,7 @@ body.calendar-open { overflow: hidden; }
   .intro { margin: 36px 0 24px; }
   h1 { letter-spacing: -.8px; }
   .intro-text { font-size: 14px; }
-  .calculators { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .calculator-column { gap: 20px; }
+  .calculators { grid-template-columns: minmax(0, 1fr); grid-template-areas: "converter" "calculator" "notes" "discount"; gap: 20px; }
   .calculator { padding: 22px 20px; border-radius: 16px; }
   .card-heading { gap: 12px; margin-bottom: 24px; }
   h2 { font-size: 20px; }

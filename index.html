@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
-    <meta name="description" content="Конвертер долларов и тенге, калькулятор, расчёт скидок и личный календарь с заметками. Работает без интернета.">
+    <meta name="description" content="Конвертер долларов и тенге, калькулятор, расчёт скидок, лист заметок и личный календарь. Работает без интернета.">
     <title>Информация под рукой</title>
     <link rel="stylesheet" href="styles.css">
     <script src="script.js" defer></script>
@@ -32,8 +32,7 @@
       <noscript><p class="notice">Включите JavaScript в браузере, чтобы пользоваться расчётами.</p></noscript>
 
       <div class="calculators">
-        <div class="calculator-column">
-        <section class="calculator" aria-labelledby="converter-heading">
+        <section class="calculator converter-card" aria-labelledby="converter-heading">
           <header class="card-heading">
             <span class="card-icon currency-icon" aria-hidden="true">$<span>↔</span>₸</span>
             <div><h2 id="converter-heading">Конвертер валют</h2><p>Доллары и тенге по вашему курсу</p></div>
@@ -105,9 +104,20 @@
           <p class="card-footnote">Действия выполняются по порядку. Результат — по кнопке «=».</p>
           <p id="calculator-storage-warning" class="field-error" role="status" hidden>Расчёт работает, но браузер не разрешил сохранить данные.</p>
         </section>
-        </div>
 
-        <section class="calculator" aria-labelledby="discount-heading">
+        <section class="calculator notes-card" aria-labelledby="notes-heading">
+          <header class="card-heading">
+            <span class="card-icon notes-icon" aria-hidden="true">≡</span>
+            <div><h2 id="notes-heading">Заметки</h2><p>Текст и ссылки под рукой</p></div>
+          </header>
+          <div class="notes-field">
+            <label for="notes-text">Текст заметки</label>
+            <textarea id="notes-text" class="notes-input" rows="12" placeholder="Напишите или вставьте текст и ссылки" aria-describedby="notes-status"></textarea>
+          </div>
+          <p id="notes-status" class="notes-status field-hint" role="status">Сохраняется в этом браузере</p>
+        </section>
+
+        <section class="calculator discount-card" aria-labelledby="discount-heading">
           <header class="card-heading">
             <span class="card-icon discount-icon" aria-hidden="true">%</span>
             <div><h2 id="discount-heading">Цена со скидкой</h2><p>Сколько сэкономите и заплатите</p></div>

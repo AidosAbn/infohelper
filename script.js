@@ -367,6 +367,44 @@
     render();
   }
 
+  function initNotes() {
+    const KEY = "infohelper.notes.v1";
+    const input = byId("notes-text");
+    const status = byId("notes-status");
+
+    function showStatus(saved) {
+      status.dataset.state = saved ? "saved" : "error";
+      status.textContent = saved ? "Сохранено" : "Не удалось сохранить. Скопируйте текст перед закрытием страницы.";
+    }
+
+    let stored;
+    try {
+      stored = localStorage.getItem(KEY);
+    } catch {
+      showStatus(false);
+    }
+    if (stored !== null && stored !== undefined) {
+      try {
+        const note = JSON.parse(stored);
+        if (note && typeof note.text === "string") {
+          input.value = note.text;
+          showStatus(true);
+        }
+      } catch {
+        // Неверный формат не мешает написать новую заметку.
+      }
+    }
+
+    input.addEventListener("input", () => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ text: input.value }));
+        showStatus(true);
+      } catch {
+        showStatus(false);
+      }
+    });
+  }
+
   function initCalendar() {
     const CALENDAR_KEY = "infohelper.calendar.v1";
     const types = new Map([
@@ -663,5 +701,6 @@
   renderConverter();
   renderDiscount();
   initCalculator();
+  initNotes();
   initCalendar();
 })();
