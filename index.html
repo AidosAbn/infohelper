@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
-    <meta name="description" content="Конвертер долларов и тенге, расчёт скидок и личный календарь с заметками. Работает без интернета.">
+    <meta name="description" content="Конвертер долларов и тенге, калькулятор, расчёт скидок и личный календарь с заметками. Работает без интернета.">
     <title>Информация под рукой</title>
     <link rel="stylesheet" href="styles.css">
     <script src="script.js" defer></script>
@@ -32,6 +32,7 @@
       <noscript><p class="notice">Включите JavaScript в браузере, чтобы пользоваться расчётами.</p></noscript>
 
       <div class="calculators">
+        <div class="calculator-column">
         <section class="calculator" aria-labelledby="converter-heading">
           <header class="card-heading">
             <span class="card-icon currency-icon" aria-hidden="true">$<span>↔</span>₸</span>
@@ -67,6 +68,44 @@
           </div>
           <p class="card-footnote">Курс задаёте вы, результат обновляется сразу.</p>
         </section>
+
+        <section id="basic-calculator" class="calculator basic-calculator" aria-labelledby="calculator-heading">
+          <header class="card-heading">
+            <span class="card-icon arithmetic-icon" aria-hidden="true">=</span>
+            <div><h2 id="calculator-heading">Калькулятор</h2><p>Простые расчёты под рукой</p></div>
+          </header>
+
+          <div class="calculator-screen" role="status" aria-live="polite" aria-atomic="true">
+            <p id="calculator-expression" class="calculator-expression"></p>
+            <output id="calculator-value" class="calculator-value" aria-label="Число или результат">0</output>
+            <p id="calculator-error" class="field-error" hidden></p>
+          </div>
+
+          <div id="calculator-keys" class="calculator-keys" role="group" aria-label="Кнопки калькулятора">
+            <button type="button" data-calc="clear" class="calculator-clear">Очистить</button>
+            <button type="button" data-calc="backspace" aria-label="Удалить последнюю цифру">⌫</button>
+            <button type="button" data-calc="divide" class="calculator-operation" aria-label="Разделить" aria-pressed="false">÷</button>
+            <button type="button" data-calc="7">7</button>
+            <button type="button" data-calc="8">8</button>
+            <button type="button" data-calc="9">9</button>
+            <button type="button" data-calc="multiply" class="calculator-operation" aria-label="Умножить" aria-pressed="false">×</button>
+            <button type="button" data-calc="4">4</button>
+            <button type="button" data-calc="5">5</button>
+            <button type="button" data-calc="6">6</button>
+            <button type="button" data-calc="subtract" class="calculator-operation" aria-label="Вычесть" aria-pressed="false">−</button>
+            <button type="button" data-calc="1">1</button>
+            <button type="button" data-calc="2">2</button>
+            <button type="button" data-calc="3">3</button>
+            <button type="button" data-calc="add" class="calculator-operation" aria-label="Прибавить" aria-pressed="false">+</button>
+            <button type="button" data-calc="sign" aria-label="Сменить знак">±</button>
+            <button type="button" data-calc="0">0</button>
+            <button type="button" data-calc="decimal" aria-label="Десятичная запятая">,</button>
+            <button type="button" data-calc="equals" class="calculator-equals" aria-label="Получить результат">=</button>
+          </div>
+          <p class="card-footnote">Действия выполняются по порядку. Результат — по кнопке «=».</p>
+          <p id="calculator-storage-warning" class="field-error" role="status" hidden>Расчёт работает, но браузер не разрешил сохранить данные.</p>
+        </section>
+        </div>
 
         <section class="calculator" aria-labelledby="discount-heading">
           <header class="card-heading">

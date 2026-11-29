@@ -86,6 +86,7 @@
     storageAvailable = false;
     byId("storage-warning").hidden = false;
     byId("calendar-storage-warning").hidden = false;
+    byId("calculator-storage-warning").hidden = false;
   }
 
   function load(key) {
@@ -215,6 +216,155 @@
       fields.forEach((field) => { touched[field] = true; });
       render();
     });
+  }
+
+  function initCalculator() {
+    const KEY = "infohelper.calculator.v1";
+    const SCALE = 10n ** 10n;
+    const LIMIT = MAX_MONEY * SCALE;
+    const symbols = { add: "+", subtract: "−", multiply: "×", divide: "÷" };
+    const keys = byId("calculator-keys");
+    let input = "0";
+    let left = null;
+    let operation = null;
+    let waiting = false;
+    let finished = false;
+    let expression = "";
+    let error = "";
+
+    // Фиксированная точность позволяет складывать и округлять дроби без погрешности Number.
+    function units(text) {
+      if (typeof text !== "string" || !/^-?\d{1,16}(?:\.\d{0,10})?$/.test(text)) {
+        throw new Error("Не больше 16 цифр до запятой и 10 после неё.");
+      }
+      const [whole, fraction = ""] = text.replace(/^-/, "").split(".");
+      const value = BigInt(whole + fraction.padEnd(10, "0"));
+      if (value > LIMIT) throw new Error("Слишком большое число. Уменьшите значение.");
+      return text.startsWith("-") ? -value : value;
+    }
+
+    function numberText(value) {
+      const absolute = value < 0n ? -value : value;
+      const fraction = (absolute % SCALE).toString().padStart(10, "0").replace(/0+$/, "");
+      return `${value < 0n ? "-" : ""}${absolute / SCALE}${fraction ? `.${fraction}` : ""}`;
+    }
+
+    function formatted(text) {
+      const [whole, fraction] = text.replace(/^-/, "").split(".");
+      return `${text.startsWith("-") ? "−" : ""}${groupDigits(whole)}${fraction !== undefined ? `,${fraction}` : ""}`;
+    }
+
+    function rounded(numerator, denominator) {
+      const negative = (numerator < 0n) !== (denominator < 0n);
+      const result = roundFraction(numerator < 0n ? -numerator : numerator, denominator < 0n ? -denominator : denominator);
+      return negative ? -result : result;
+    }
+
+    function calculate(first, action, second) {
+      const a = units(first);
+      const b = units(second);
+      if (!Object.hasOwn(symbols, action)) throw new Error("Выберите действие.");
+      if (action === "divide" && b === 0n) throw new Error("На ноль делить нельзя");
+      const value = action === "add" ? a + b : action === "subtract" ? a - b
+        : action === "multiply" ? rounded(a * b, SCALE) : rounded(a * SCALE, b);
+      if (value > LIMIT || value < -LIMIT) throw new Error("Слишком большой результат. Уменьшите числа.");
+      return numberText(value);
+    }
+
+    function completedExpression(first, action, second) {
+      return `${formatted(first)} ${symbols[action]} ${formatted(second)} =`;
+    }
+
+    function render() {
+      byId("calculator-expression").textContent = operation ? `${formatted(left)} ${symbols[operation]}` : expression;
+      byId("calculator-value").textContent = formatted(input);
+      byId("calculator-error").textContent = error;
+      byId("calculator-error").hidden = !error;
+      for (const button of keys.querySelectorAll(".calculator-operation")) {
+        button.setAttribute("aria-pressed", String(button.dataset.calc === operation));
+      }
+    }
+
+    function reset() {
+      input = "0";
+      left = null;
+      operation = null;
+      waiting = false;
+      finished = false;
+      expression = "";
+      error = "";
+    }
+
+    const stored = load(KEY);
+    if (stored && typeof stored === "object") {
+      try {
+        const result = calculate(stored.left, stored.operation, stored.right);
+        if (result === stored.result) {
+          input = result;
+          expression = completedExpression(numberText(units(stored.left)), stored.operation, numberText(units(stored.right)));
+          finished = true;
+        }
+      } catch {
+        // Повреждённый расчёт не мешает начать новый.
+      }
+    }
+
+    keys.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-calc]");
+      if (!button || !keys.contains(button)) return;
+      const action = button.dataset.calc;
+      error = "";
+      try {
+        if (action === "clear") {
+          reset();
+          lastSaved.delete(KEY);
+          if (storageAvailable) {
+            try { localStorage.removeItem(KEY); } catch { warnAboutStorage(); }
+          }
+        } else if (Object.hasOwn(symbols, action)) {
+          if (operation && !waiting) input = calculate(left, operation, input);
+          left = numberText(units(input));
+          operation = action;
+          waiting = true;
+          finished = false;
+          expression = "";
+        } else if (action === "equals") {
+          if (!finished) {
+            if (!operation || waiting) throw new Error("Введите число, действие и второе число.");
+            const right = numberText(units(input));
+            const result = calculate(left, operation, right);
+            const calculation = { left, operation, right, result };
+            expression = completedExpression(left, operation, right);
+            input = result;
+            left = null;
+            operation = null;
+            finished = true;
+            save(KEY, calculation);
+          }
+        } else {
+          if (finished) {
+            finished = false;
+            expression = "";
+            if (/^\d$/.test(action) || action === "decimal") input = "0";
+          }
+          if (waiting) {
+            input = "0";
+            waiting = false;
+          }
+          let next = input;
+          if (/^\d$/.test(action)) next = input === "0" ? action : input === "-0" ? `-${action}` : input + action;
+          else if (action === "decimal" && !input.includes(".")) next += ".";
+          else if (action === "sign") next = input.startsWith("-") ? input.slice(1) : `-${input}`;
+          else if (action === "backspace") next = input.slice(0, -1).replace(/^-?$/, "0");
+          units(next);
+          input = next;
+        }
+      } catch (failure) {
+        error = failure.message;
+      }
+      render();
+    });
+    render();
   }
 
   function initCalendar() {
@@ -512,5 +662,6 @@
 
   renderConverter();
   renderDiscount();
+  initCalculator();
   initCalendar();
 })();
