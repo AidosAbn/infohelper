@@ -384,7 +384,7 @@
         const focusedDate = document.activeElement?.dataset.weatherDate;
         week.replaceChildren(...forecast.days.map((day) => {
           const item = element("li", "min-w-0", "");
-          const card = element("button", "weather-day h-full min-w-11 w-full px-[10px] py-[14px] text-left max-[799px]:grid max-[799px]:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)_minmax(0,.8fr)] max-[799px]:items-center max-[799px]:gap-x-2 max-[799px]:gap-y-1 max-[799px]:p-3", "");
+          const card = element("button", "weather-day h-full min-w-11 w-full px-[10px] py-[14px] text-left max-[799px]:grid max-[799px]:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)_minmax(0,.8fr)] max-[799px]:items-center max-[799px]:gap-x-2 max-[799px]:gap-y-1 max-[799px]:p-3 min-h-11 text-body-medium min-w-11 cursor-pointer rounded-md border border-solid font-sans [-webkit-tap-highlight-color:var(--color-transparent)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary disabled:cursor-default disabled:border-outline-variant disabled:bg-surface-container-high disabled:text-on-surface-variant transition-colors duration-150 motion-reduce:transition-none border-outline-variant bg-surface-container text-on-surface enabled:hover:bg-primary-container enabled:active:bg-secondary-container aria-[current=date]:border-primary aria-pressed:border-primary aria-pressed:bg-primary-container aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-primary", "");
           card.type = "button";
           card.dataset.weatherDate = day.date;
           card.setAttribute("aria-controls", "weather-hours");
@@ -802,7 +802,7 @@
         const count = counts.get(key) || 0;
         const button = document.createElement("button");
         button.type = "button";
-        button.className = `calendar-day relative min-h-[46px] px-[2px] pt-2 pb-[13px]${count ? " has-entries" : ""}`;
+        button.className = `calendar-day relative min-h-[46px] px-0 py-2 text-body-medium tabular-nums min-w-11 cursor-pointer rounded-md border border-solid font-sans [-webkit-tap-highlight-color:var(--color-transparent)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary disabled:cursor-default disabled:border-outline-variant disabled:bg-surface-container-high disabled:text-on-surface-variant transition-colors duration-150 motion-reduce:transition-none border-transparent bg-surface text-on-surface enabled:hover:bg-primary-container enabled:active:bg-secondary-container aria-[current=date]:border-primary aria-[current=date]:font-bold aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:enabled:hover:bg-on-primary-container aria-pressed:enabled:hover:text-on-primary aria-pressed:enabled:active:bg-primary${count ? " has-entries after:content-[''] after:absolute after:bottom-1 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-primary aria-pressed:after:bg-on-primary" : ""}`;
         button.textContent = day;
         button.dataset.date = key;
         button.tabIndex = key === selectedDate ? 0 : -1;
@@ -846,13 +846,13 @@
       actions.className = "entry-actions mt-4 flex flex-wrap gap-2";
       const edit = document.createElement("button");
       edit.type = "button";
-      edit.className = "quiet-button edit-entry";
+      edit.className = "quiet-button edit-entry min-h-11 px-4 py-2 text-label font-semibold min-w-11 cursor-pointer rounded-md border border-solid font-sans [-webkit-tap-highlight-color:var(--color-transparent)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary disabled:cursor-default disabled:border-outline-variant disabled:bg-surface-container-high disabled:text-on-surface-variant transition-colors duration-150 motion-reduce:transition-none border-outline-variant bg-surface text-primary enabled:hover:border-primary enabled:hover:bg-primary-container enabled:active:bg-secondary-container";
       edit.textContent = "Изменить";
       edit.setAttribute("aria-label", `Изменить: ${entry.title}`);
       edit.addEventListener("click", () => openEditor(entry));
       const remove = document.createElement("button");
       remove.type = "button";
-      remove.className = "quiet-button delete-entry";
+      remove.className = "quiet-button delete-entry min-h-11 px-4 py-2 text-label font-semibold min-w-11 cursor-pointer rounded-md border border-solid font-sans [-webkit-tap-highlight-color:var(--color-transparent)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary disabled:cursor-default disabled:border-outline-variant disabled:bg-surface-container-high disabled:text-on-surface-variant transition-colors duration-150 motion-reduce:transition-none border-outline-variant bg-surface text-error enabled:hover:border-error enabled:hover:bg-error-container enabled:active:bg-surface-container-high focus-visible:outline-error";
       remove.textContent = "Удалить";
       remove.setAttribute("aria-label", `Удалить: ${entry.title}`);
       remove.addEventListener("click", () => {
