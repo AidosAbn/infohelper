@@ -183,7 +183,28 @@
     [priceInput, "price", renderDiscount],
     [percentInput, "percent", renderDiscount],
   ]) {
+    const hasOnlyNumberCharacters = (text) => /^[0-9., \u00a0\u202f]*$/.test(text);
+    let acceptedValue = input.value;
+    let selectionStart = input.selectionStart;
+    let selectionEnd = input.selectionEnd;
+
+    input.addEventListener("beforeinput", (event) => {
+      selectionStart = input.selectionStart;
+      selectionEnd = input.selectionEnd;
+      if (event.data !== null && !hasOnlyNumberCharacters(event.data)) event.preventDefault();
+    });
+    input.addEventListener("paste", (event) => {
+      const text = event.clipboardData?.getData("text");
+      if (text !== undefined && !hasOnlyNumberCharacters(text)) event.preventDefault();
+    });
     input.addEventListener("input", () => {
+      // Запасная проверка для автозаполнения, перетаскивания и ввода, который нельзя отменить.
+      if (!hasOnlyNumberCharacters(input.value)) {
+        input.value = acceptedValue;
+        input.setSelectionRange(selectionStart, selectionEnd);
+        return;
+      }
+      acceptedValue = input.value;
       touched[field] = true;
       render();
     });
@@ -191,6 +212,8 @@
       touched[field] = true;
       render();
     });
+    // Кнопки готовых процентов тоже меняют значение поля.
+    input.addEventListener("focus", () => { acceptedValue = input.value; });
   }
 
   for (const button of directionButtons) {
