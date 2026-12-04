@@ -41,6 +41,9 @@
         --color-scrim: #21191c;
 
         --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        --font-weight-normal: 400;
+        --font-weight-semibold: 650;
+        --font-weight-bold: 700;
         --text-display: 46px;
         --text-display--line-height: 1.3;
         --text-display--font-weight: 700;
@@ -68,9 +71,49 @@
         --text-label-small: 10px;
         --text-label-small--line-height: 16px;
         --text-label-small--font-weight: 700;
+        --text-title-medium: 21px;
+        --text-title-medium--line-height: 1.2;
+        --text-title-medium--font-weight: 650;
+        --text-title-small: 20px;
+        --text-title-small--line-height: 1.2;
+        --text-title-small--font-weight: 650;
+        --text-title-section: 18px;
+        --text-title-section--line-height: 1.45;
+        --text-title-section--font-weight: 700;
+        --text-title-month: 19px;
+        --text-title-month--line-height: 1.2;
+        --text-title-month--font-weight: 700;
+        --text-body-medium: 14px;
+        --text-body-medium--line-height: 1.6;
+        --text-body-medium--font-weight: 400;
+        --text-label-medium: 13px;
+        --text-label-medium--line-height: 1.6;
+        --text-label-medium--font-weight: 400;
+        --text-label-compact: 11px;
+        --text-label-compact--line-height: 1.6;
+        --text-label-compact--font-weight: 400;
+        --text-display-weather: clamp(30px, 5vw, 46px);
+        --text-display-weather--line-height: 1.3;
+        --text-display-weather--font-weight: 700;
+        --text-display-result: clamp(26px, 3vw, 36px);
+        --text-display-result--line-height: 1.2;
+        --text-display-result--font-weight: 700;
+        --text-display-calculator: 32px;
+        --text-display-calculator--line-height: 1.4;
+        --text-display-calculator--font-weight: 700;
+        --text-icon: 44px;
+        --text-icon--line-height: 1.3;
+        --text-icon--font-weight: 400;
+        --text-icon-card: 24px;
+        --text-icon-card--line-height: 1.2;
+        --text-icon-card--font-weight: 650;
+        --text-icon-weather: 26px;
+        --text-icon-weather--line-height: 1.2;
+        --text-icon-weather--font-weight: 400;
         --tracking-headline: -0.8px;
         --tracking-title: -0.5px;
         --tracking-label: 1.7px;
+        --tracking-number: -1px;
 
         --radius-xs: 4px;
         --radius-sm: 8px;
@@ -78,6 +121,7 @@
         --radius-lg: 16px;
         --radius-xl: 28px;
         --radius-full: 9999px;
+        --blur-dialog: 3px;
         --shadow-level-0: 0 0 #0000;
         --shadow-level-1: 0 1px 2px color-mix(in srgb, var(--color-shadow) 16%, transparent), 0 1px 3px color-mix(in srgb, var(--color-shadow) 8%, transparent);
         --shadow-level-2: 0 2px 6px color-mix(in srgb, var(--color-shadow) 16%, transparent), 0 2px 4px color-mix(in srgb, var(--color-shadow) 8%, transparent);
@@ -87,8 +131,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script src="script.js" defer></script>
   </head>
-  <body>
-    <main class="page">
+  <body class="min-h-dvh bg-surface-container font-sans text-on-surface">
+    <main class="page mx-auto w-[min(1080px,calc(100%_-_64px))] pt-8 pb-6 max-[799px]:w-[min(520px,calc(100%_-_32px))] max-[799px]:pt-6">
       <header class="page-header flex items-center justify-between gap-6 font-sans max-[799px]:items-start">
         <h1 id="weather-heading" class="m-0 text-headline tracking-headline text-primary">Погода в Алматы</h1>
         <div class="header-tools flex items-center gap-6 max-[799px]:gap-4">
@@ -100,47 +144,47 @@
         </div>
       </header>
 
-      <section class="weather-panel" aria-labelledby="weather-heading" aria-busy="true">
-        <div class="weather-toolbar">
-          <p id="weather-status" class="weather-status" role="status">Загружаем погоду…</p>
-          <button id="weather-refresh" class="quiet-button" type="button" disabled>Обновить</button>
+      <section class="weather-panel mt-6 mb-8 rounded-xl border border-solid border-outline-variant bg-surface p-6 max-[799px]:mt-5 max-[799px]:rounded-lg max-[799px]:p-[18px]" aria-labelledby="weather-heading" aria-busy="true">
+        <div class="weather-toolbar mb-4 flex items-center justify-between gap-4">
+          <p id="weather-status" class="weather-status m-0 text-label-medium text-on-surface-variant data-[state=error]:text-tertiary" role="status">Загружаем погоду…</p>
+          <button id="weather-refresh" class="quiet-button shrink-0" type="button" disabled>Обновить</button>
         </div>
         <div id="weather-content" hidden>
-          <div class="weather-today">
+          <div class="weather-today grid grid-cols-2 gap-6 rounded-lg bg-primary-container p-6 text-on-primary-container max-[799px]:grid-cols-1 max-[799px]:p-[18px]">
             <div>
-              <h2 id="weather-today-date"></h2>
-              <p id="weather-current-label" class="weather-current-label">Сейчас</p>
-              <div class="weather-temperature-line"><span id="weather-icon" class="weather-icon" aria-hidden="true"></span><strong id="weather-temperature" class="weather-temperature"></strong></div>
-              <p id="weather-description" class="weather-description"></p>
+              <h2 id="weather-today-date" class="m-0 text-body font-semibold text-on-primary-container"></h2>
+              <p id="weather-current-label" class="weather-current-label mt-4 mb-0 text-label text-on-primary-container">Сейчас</p>
+              <div class="weather-temperature-line flex items-center gap-4"><span id="weather-icon" class="weather-icon text-icon text-tertiary" aria-hidden="true"></span><strong id="weather-temperature" class="weather-temperature text-display-weather tracking-number text-primary tabular-nums [overflow-wrap:anywhere]"></strong></div>
+              <p id="weather-description" class="weather-description mt-2 mb-0 text-body-medium text-on-primary-container"></p>
             </div>
-            <dl class="weather-details">
-              <div><dt>Ощущается как</dt><dd id="weather-feels"></dd></div>
-              <div><dt>Ветер</dt><dd id="weather-wind"></dd></div>
-              <div><dt>Мин. / макс. за день</dt><dd id="weather-range"></dd></div>
-              <div><dt>Вероятность осадков</dt><dd id="weather-rain"></dd></div>
+            <dl class="weather-details m-0 grid grid-cols-2 content-center gap-x-4 gap-y-6 max-[799px]:gap-x-3 max-[799px]:gap-y-4">
+              <div><dt class="mb-2 text-label-compact text-on-primary-container">Ощущается как</dt><dd id="weather-feels" class="m-0 text-body font-semibold text-on-primary-container [overflow-wrap:anywhere]"></dd></div>
+              <div><dt class="mb-2 text-label-compact text-on-primary-container">Ветер</dt><dd id="weather-wind" class="m-0 text-body font-semibold text-on-primary-container [overflow-wrap:anywhere]"></dd></div>
+              <div><dt class="mb-2 text-label-compact text-on-primary-container">Мин. / макс. за день</dt><dd id="weather-range" class="m-0 text-body font-semibold text-on-primary-container [overflow-wrap:anywhere]"></dd></div>
+              <div><dt class="mb-2 text-label-compact text-on-primary-container">Вероятность осадков</dt><dd id="weather-rain" class="m-0 text-body font-semibold text-on-primary-container [overflow-wrap:anywhere]"></dd></div>
             </dl>
-            <div class="weather-hourly-block">
-              <div class="weather-hourly-heading"><h3 id="weather-hourly-heading" aria-live="polite">По часам</h3><span>Каждые 3 ч · время Алматы</span></div>
-              <ul id="weather-hours" class="weather-hours" tabindex="0" aria-labelledby="weather-hourly-heading"></ul>
+            <div class="weather-hourly-block col-span-full min-w-0">
+              <div class="weather-hourly-heading mb-4 flex flex-wrap items-center justify-between gap-2"><h3 id="weather-hourly-heading" class="m-0 text-body-medium font-semibold text-on-primary-container" aria-live="polite">По часам</h3><span class="text-label-compact text-on-primary-container">Каждые 3 ч · время Алматы</span></div>
+              <ul id="weather-hours" class="weather-hours m-0 flex max-w-full snap-x snap-proximity list-none gap-2 overflow-x-auto overscroll-x-contain rounded-sm px-0 py-2 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary" tabindex="0" aria-labelledby="weather-hourly-heading"></ul>
               <p id="weather-hours-empty" class="field-hint" hidden>Нет почасовых данных для этой даты.</p>
             </div>
           </div>
-          <h2 id="weather-week-heading" class="weather-week-heading">На 7 дней</h2>
-          <ul id="weather-week" class="weather-week" aria-labelledby="weather-week-heading"></ul>
-          <p id="weather-updated" class="weather-updated"></p>
+          <h2 id="weather-week-heading" class="weather-week-heading mt-6 mb-4 text-title-section text-on-surface">На 7 дней</h2>
+          <ul id="weather-week" class="weather-week m-0 grid list-none grid-cols-7 gap-2 p-0 max-[799px]:grid-cols-1" aria-labelledby="weather-week-heading"></ul>
+          <p id="weather-updated" class="weather-updated mt-4 mb-0 text-label-compact text-on-surface-variant"></p>
         </div>
         <p id="weather-storage-warning" class="field-error" role="status" hidden>Сохранить прогноз для просмотра без интернета не удалось.</p>
-        <p class="weather-source">Источник: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a><span aria-hidden="true">·</span><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a><span>Температуры округлены</span></p>
+        <p class="weather-source mt-2 -mb-2 flex flex-wrap items-center gap-x-2 gap-y-0 text-label-compact text-on-surface-variant">Источник: <a class="inline-flex min-h-11 items-center text-primary underline-offset-3 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a><span aria-hidden="true">·</span><a class="inline-flex min-h-11 items-center text-primary underline-offset-3 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a><span>Температуры округлены</span></p>
       </section>
 
-      <p id="storage-warning" class="notice" role="status" hidden>Браузер не разрешил сохранить данные. Расчёты и календарь работают, но после обновления данные могут исчезнуть.</p>
-      <noscript><p class="notice">Включите JavaScript в браузере, чтобы пользоваться расчётами.</p></noscript>
+      <p id="storage-warning" class="notice rounded-md border border-solid border-outline bg-tertiary-container p-4 text-body-medium text-on-tertiary-container" role="status" hidden>Браузер не разрешил сохранить данные. Расчёты и календарь работают, но после обновления данные могут исчезнуть.</p>
+      <noscript><p class="notice rounded-md border border-solid border-outline bg-tertiary-container p-4 text-body-medium text-on-tertiary-container">Включите JavaScript в браузере, чтобы пользоваться расчётами.</p></noscript>
 
-      <div class="calculators">
-        <section class="calculator converter-card" aria-labelledby="converter-heading">
-          <header class="card-heading">
-            <span class="card-icon currency-icon" aria-hidden="true">$<span>↔</span>₸</span>
-            <div><h2 id="converter-heading">Конвертер валют</h2><p>Доллары и тенге по вашему курсу</p></div>
+      <div class="calculators grid grid-cols-2 items-start gap-6 max-[799px]:grid-cols-1 max-[799px]:gap-5">
+        <section class="calculator converter-card col-start-1 row-start-1 flex min-w-0 flex-col rounded-xl border border-solid border-outline-variant bg-surface p-7 shadow-level-1 max-[799px]:rounded-lg max-[799px]:px-5 max-[799px]:py-[22px]" aria-labelledby="converter-heading">
+          <header class="card-heading mb-7 flex items-center gap-4 max-[799px]:mb-6 max-[799px]:gap-3">
+            <span class="card-icon currency-icon flex size-12 shrink-0 items-center justify-center gap-1 rounded-lg bg-primary-container text-title-small text-primary" aria-hidden="true">$<span class="text-label-medium">↔</span>₸</span>
+            <div><h2 id="converter-heading" class="m-0 text-title-medium tracking-title max-[799px]:text-title-small">Конвертер валют</h2><p class="mt-2 mb-0 text-body-small text-on-surface-variant max-[799px]:text-label-compact">Доллары и тенге по вашему курсу</p></div>
           </header>
 
           <form id="converter-form" novalidate autocomplete="off">
@@ -163,25 +207,25 @@
             </div>
           </form>
 
-          <div class="result-area" aria-live="polite" aria-atomic="true">
-            <p id="converter-empty" class="empty-result">Введите курс и сумму,<br>чтобы увидеть результат</p>
-            <div id="converter-result" class="conversion-result" hidden>
-              <p id="converted-label" class="result-label">Сумма в тенге</p>
-              <output id="converted-value" class="result-value" for="exchange-rate currency-amount"></output>
+          <div class="result-area mt-auto flex min-h-[148px] items-center rounded-lg border border-solid border-outline-variant bg-primary-container p-6" aria-live="polite" aria-atomic="true">
+            <p id="converter-empty" class="empty-result m-0 w-full text-body-medium text-on-primary-container">Введите курс и сумму,<br>чтобы увидеть результат</p>
+            <div id="converter-result" class="conversion-result min-w-0 w-full" hidden>
+              <p id="converted-label" class="result-label mt-0 mb-2 text-label-medium text-on-primary-container">Сумма в тенге</p>
+              <output id="converted-value" class="result-value block text-display-result tracking-number text-primary tabular-nums [overflow-wrap:anywhere] max-[799px]:text-display-calculator" for="exchange-rate currency-amount"></output>
             </div>
           </div>
-          <p class="card-footnote">Курс задаёте вы, результат обновляется сразу.</p>
+          <p class="card-footnote mt-4 mb-0 text-label-compact text-on-surface-variant">Курс задаёте вы, результат обновляется сразу.</p>
         </section>
 
-        <section id="basic-calculator" class="calculator basic-calculator" aria-labelledby="calculator-heading">
-          <header class="card-heading">
-            <span class="card-icon arithmetic-icon" aria-hidden="true">=</span>
-            <div><h2 id="calculator-heading">Калькулятор</h2><p>Простые расчёты под рукой</p></div>
+        <section id="basic-calculator" class="calculator basic-calculator col-start-1 row-start-2 flex min-w-0 flex-col rounded-xl border border-solid border-outline-variant bg-surface p-7 shadow-level-1 max-[799px]:rounded-lg max-[799px]:px-5 max-[799px]:py-[22px]" aria-labelledby="calculator-heading">
+          <header class="card-heading mb-5 flex items-center gap-4 max-[799px]:mb-6 max-[799px]:gap-3">
+            <span class="card-icon arithmetic-icon flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary-container text-icon-card text-primary" aria-hidden="true">=</span>
+            <div><h2 id="calculator-heading" class="m-0 text-title-medium tracking-title max-[799px]:text-title-small">Калькулятор</h2><p class="mt-2 mb-0 text-body-small text-on-surface-variant max-[799px]:text-label-compact">Простые расчёты под рукой</p></div>
           </header>
 
-          <div class="calculator-screen" role="status" aria-live="polite" aria-atomic="true">
-            <p id="calculator-expression" class="calculator-expression"></p>
-            <output id="calculator-value" class="calculator-value" aria-label="Число или результат">0</output>
+          <div class="calculator-screen mb-4 min-w-0 rounded-lg border border-solid border-outline-variant bg-primary-container p-4 text-right" role="status" aria-live="polite" aria-atomic="true">
+            <p id="calculator-expression" class="calculator-expression mt-0 mb-2 min-h-[21px] text-label-medium text-on-primary-container [overflow-wrap:anywhere]"></p>
+            <output id="calculator-value" class="calculator-value block min-h-11 text-display-calculator text-primary tabular-nums [overflow-wrap:anywhere]" aria-label="Число или результат">0</output>
             <p id="calculator-error" class="field-error" hidden></p>
           </div>
 
@@ -206,14 +250,14 @@
             <button type="button" data-calc="decimal" aria-label="Десятичная запятая">,</button>
             <button type="button" data-calc="equals" class="calculator-equals" aria-label="Получить результат">=</button>
           </div>
-          <p class="card-footnote">Действия выполняются по порядку. Результат — по кнопке «=».</p>
+          <p class="card-footnote mt-4 mb-0 text-label-compact text-on-surface-variant">Действия выполняются по порядку. Результат — по кнопке «=».</p>
           <p id="calculator-storage-warning" class="field-error" role="status" hidden>Расчёт работает, но браузер не разрешил сохранить данные.</p>
         </section>
 
-        <section class="calculator notes-card" aria-labelledby="notes-heading">
-          <header class="card-heading">
-            <span class="card-icon notes-icon" aria-hidden="true">≡</span>
-            <div><h2 id="notes-heading">Заметки</h2><p>Текст и ссылки под рукой</p></div>
+        <section class="calculator notes-card col-start-2 row-start-2 flex min-w-0 flex-col self-stretch rounded-xl border border-solid border-outline-variant bg-surface p-7 shadow-level-1 max-[799px]:col-start-1 max-[799px]:row-start-3 max-[799px]:rounded-lg max-[799px]:px-5 max-[799px]:py-[22px]" aria-labelledby="notes-heading">
+          <header class="card-heading mb-7 flex items-center gap-4 max-[799px]:mb-6 max-[799px]:gap-3">
+            <span class="card-icon notes-icon flex size-12 shrink-0 items-center justify-center rounded-lg bg-tertiary-container text-icon-card text-tertiary" aria-hidden="true">≡</span>
+            <div><h2 id="notes-heading" class="m-0 text-title-medium tracking-title max-[799px]:text-title-small">Заметки</h2><p class="mt-2 mb-0 text-body-small text-on-surface-variant max-[799px]:text-label-compact">Текст и ссылки под рукой</p></div>
           </header>
           <div class="notes-field">
             <label for="notes-text">Текст заметки</label>
@@ -222,10 +266,10 @@
           <p id="notes-status" class="notes-status field-hint" role="status">Сохраняется в этом браузере</p>
         </section>
 
-        <section class="calculator discount-card" aria-labelledby="discount-heading">
-          <header class="card-heading">
-            <span class="card-icon discount-icon" aria-hidden="true">%</span>
-            <div><h2 id="discount-heading">Цена со скидкой</h2><p>Сколько сэкономите и заплатите</p></div>
+        <section class="calculator discount-card col-start-2 row-start-1 flex min-w-0 flex-col rounded-xl border border-solid border-outline-variant bg-surface p-7 shadow-level-1 max-[799px]:col-start-1 max-[799px]:row-start-4 max-[799px]:rounded-lg max-[799px]:px-5 max-[799px]:py-[22px]" aria-labelledby="discount-heading">
+          <header class="card-heading mb-7 flex items-center gap-4 max-[799px]:mb-6 max-[799px]:gap-3">
+            <span class="card-icon discount-icon flex size-12 shrink-0 items-center justify-center rounded-lg bg-secondary-container text-icon-card text-secondary" aria-hidden="true">%</span>
+            <div><h2 id="discount-heading" class="m-0 text-title-medium tracking-title max-[799px]:text-title-small">Цена со скидкой</h2><p class="mt-2 mb-0 text-body-small text-on-surface-variant max-[799px]:text-label-compact">Сколько сэкономите и заплатите</p></div>
           </header>
 
           <form id="discount-form" novalidate autocomplete="off">
@@ -249,58 +293,58 @@
             </div>
           </form>
 
-          <div class="result-area discount-result-area" aria-live="polite" aria-atomic="true">
-            <p id="discount-empty" class="empty-result">Введите цену и скидку,<br>чтобы увидеть результат</p>
-            <div id="discount-result" hidden>
-              <p class="result-label">К оплате</p>
-              <output id="final-price" class="result-value" for="product-price discount-percent"></output>
-              <p class="savings-line">Скидка <output id="discount-value" for="product-price discount-percent"></output></p>
+          <div class="result-area discount-result-area mt-auto flex min-h-[148px] items-center rounded-lg border border-solid border-outline-variant bg-secondary-container p-6" aria-live="polite" aria-atomic="true">
+            <p id="discount-empty" class="empty-result m-0 w-full text-body-medium text-on-secondary-container">Введите цену и скидку,<br>чтобы увидеть результат</p>
+            <div id="discount-result" class="min-w-0 w-full" hidden>
+              <p class="result-label mt-0 mb-2 text-label-medium text-on-secondary-container">К оплате</p>
+              <output id="final-price" class="result-value block text-display-result tracking-number text-on-secondary-container tabular-nums [overflow-wrap:anywhere] max-[799px]:text-display-calculator" for="product-price discount-percent"></output>
+              <p class="savings-line mt-4 mb-0 flex flex-wrap justify-between gap-2 border-0 border-t border-solid border-outline-variant pt-4 text-label-medium text-on-secondary-container">Скидка <output id="discount-value" class="font-semibold tabular-nums [overflow-wrap:anywhere]" for="product-price discount-percent"></output></p>
             </div>
           </div>
-          <p class="card-footnote">Все суммы округляются до целого тенге.</p>
+          <p class="card-footnote mt-4 mb-0 text-label-compact text-on-surface-variant">Все суммы округляются до целого тенге.</p>
         </section>
       </div>
 
-      <footer class="page-footer"><span aria-hidden="true">✓</span> Расчёты и заметки работают без интернета. Для свежей погоды нужна сеть.</footer>
+      <footer class="page-footer mt-8 flex items-baseline justify-center gap-2 text-body-small text-on-surface-variant max-[799px]:mt-6 max-[799px]:justify-start max-[799px]:text-label-compact"><span class="text-primary" aria-hidden="true">✓</span> Расчёты и заметки работают без интернета. Для свежей погоды нужна сеть.</footer>
     </main>
 
-    <dialog id="calendar-dialog" class="calendar-dialog" aria-labelledby="calendar-heading" aria-describedby="calendar-description">
+    <dialog id="calendar-dialog" class="calendar-dialog w-[min(900px,calc(100%_-_32px))] max-w-none max-h-[calc(100vh_-_32px)] flex-col rounded-xl border border-solid border-outline-variant bg-surface p-0 text-on-surface shadow-level-3 open:flex supports-[height:100dvh]:max-h-[calc(100dvh_-_32px)] backdrop:bg-scrim/50 backdrop:backdrop-blur-dialog max-[759px]:w-[calc(100%_-_16px)] max-[759px]:max-h-[calc(100vh_-_16px)] max-[759px]:rounded-lg max-[759px]:supports-[height:100dvh]:max-h-[calc(100dvh_-_16px)]" aria-labelledby="calendar-heading" aria-describedby="calendar-description">
       <header class="calendar-header flex shrink-0 items-center justify-between gap-4 border-0 border-b border-solid border-outline-variant bg-surface p-6 font-sans text-on-surface max-[759px]:px-3 max-[759px]:py-4">
         <div>
           <p class="m-0 mb-2 text-label-small tracking-label text-primary">ЛИЧНЫЙ КАЛЕНДАРЬ</p>
-          <h2 id="calendar-heading" class="m-0 text-title-large! tracking-title text-on-surface max-[759px]:text-headline-small!">Ваши планы</h2>
+          <h2 id="calendar-heading" class="m-0 text-title-large tracking-title text-on-surface max-[759px]:text-headline-small">Ваши планы</h2>
           <p id="calendar-description" class="m-0 mt-2 text-body-small text-on-surface-variant">Заметки и важные даты под рукой</p>
         </div>
         <button id="calendar-close" class="quiet-button" type="button">Закрыть <span aria-hidden="true">×</span></button>
       </header>
 
-      <div class="calendar-body">
-        <p id="calendar-storage-warning" class="notice calendar-notice" role="status" hidden>Браузер не разрешил сохранить записи. Они доступны в этом окне, но могут исчезнуть после обновления.</p>
+      <div class="calendar-body grid min-h-0 grid-cols-2 items-start gap-6 overflow-y-auto overscroll-contain p-6 max-[759px]:grid-cols-1 max-[759px]:px-3 max-[759px]:py-4">
+        <p id="calendar-storage-warning" class="notice calendar-notice col-span-full m-0 rounded-md border border-solid border-outline bg-tertiary-container p-4 text-body-medium text-on-tertiary-container" role="status" hidden>Браузер не разрешил сохранить записи. Они доступны в этом окне, но могут исчезнуть после обновления.</p>
 
-        <section class="month-panel" aria-label="Выбор даты">
-          <div class="month-heading">
-            <h3 id="calendar-month" aria-live="polite"></h3>
+        <section class="month-panel min-w-0" aria-label="Выбор даты">
+          <div class="month-heading mb-2 flex items-center justify-between gap-2">
+            <h3 id="calendar-month" class="m-0 text-title-month capitalize" aria-live="polite"></h3>
             <div class="month-navigation" role="group" aria-label="Переключение месяца">
               <button id="calendar-prev" class="quiet-button month-arrow" type="button" aria-label="Предыдущий месяц">‹</button>
               <button id="calendar-next" class="quiet-button month-arrow" type="button" aria-label="Следующий месяц">›</button>
             </div>
           </div>
           <button id="calendar-today" class="today-button" type="button">Сегодня</button>
-          <div class="calendar-weekdays" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
-          <div id="calendar-days" class="calendar-days" role="group" aria-labelledby="calendar-month"></div>
-          <div class="calendar-legend"><span><i class="legend-today" aria-hidden="true"></i> Сегодня</span><span><i class="legend-entry" aria-hidden="true"></i> Есть записи</span></div>
-          <p class="calendar-hint">Напоминания видны в календаре.<br>Все записи остаются в этом браузере.</p>
+          <div class="calendar-weekdays mb-2 grid grid-cols-[repeat(7,minmax(44px,1fr))] gap-[3px] max-[759px]:gap-[2px]" aria-hidden="true"><span class="py-2 text-center text-label-compact text-on-surface-variant">Пн</span><span class="py-2 text-center text-label-compact text-on-surface-variant">Вт</span><span class="py-2 text-center text-label-compact text-on-surface-variant">Ср</span><span class="py-2 text-center text-label-compact text-on-surface-variant">Чт</span><span class="py-2 text-center text-label-compact text-on-surface-variant">Пт</span><span class="py-2 text-center text-label-compact text-on-surface-variant">Сб</span><span class="py-2 text-center text-label-compact text-on-surface-variant">Вс</span></div>
+          <div id="calendar-days" class="calendar-days grid grid-cols-[repeat(7,minmax(44px,1fr))] gap-[3px] max-[759px]:gap-[2px]" role="group" aria-labelledby="calendar-month"></div>
+          <div class="calendar-legend my-6 flex flex-wrap gap-x-6 gap-y-2 text-label-compact text-on-surface-variant"><span class="flex items-center gap-2"><i class="legend-today inline-block size-3 shrink-0 rounded-xs border border-solid border-primary" aria-hidden="true"></i> Сегодня</span><span class="flex items-center gap-2"><i class="legend-entry inline-block size-[5px] shrink-0 rounded-full bg-primary" aria-hidden="true"></i> Есть записи</span></div>
+          <p class="calendar-hint m-0 text-label-compact text-on-surface-variant">Напоминания видны в календаре.<br>Все записи остаются в этом браузере.</p>
         </section>
 
-        <section class="calendar-details" aria-labelledby="calendar-selected-date">
-          <div class="selected-date-heading">
-            <div><p class="eyebrow">ВЫБРАННЫЙ ДЕНЬ</p><h3 id="calendar-selected-date"></h3><p id="calendar-count" class="field-hint"></p></div>
+        <section class="calendar-details min-w-0 border-0 border-l border-solid border-outline-variant pl-6 max-[759px]:border-t max-[759px]:border-l-0 max-[759px]:pt-6 max-[759px]:pl-0" aria-labelledby="calendar-selected-date">
+          <div class="selected-date-heading mt-0 mb-6 flex items-start justify-between gap-4">
+            <div class="min-w-0"><p class="eyebrow mt-0 mb-2 text-label-small tracking-label text-primary">ВЫБРАННЫЙ ДЕНЬ</p><h3 id="calendar-selected-date" class="m-0 text-title-section [overflow-wrap:anywhere]"></h3><p id="calendar-count" class="field-hint"></p></div>
             <button id="calendar-add" class="primary-button" type="button">+ Добавить</button>
           </div>
 
           <div id="calendar-list-view">
-            <p id="calendar-empty" class="calendar-empty">На этот день записей нет</p>
-            <ul id="calendar-entries" class="calendar-entries"></ul>
+            <p id="calendar-empty" class="calendar-empty m-0 rounded-md border border-dashed border-outline-variant bg-surface-container px-4 py-8 text-center text-label-medium text-on-surface-variant">На этот день записей нет</p>
+            <ul id="calendar-entries" class="calendar-entries m-0 grid list-none gap-4 p-0"></ul>
           </div>
 
           <form id="calendar-entry-form" class="entry-form" novalidate autocomplete="off" hidden>
@@ -336,7 +380,7 @@
           </form>
         </section>
       </div>
-      <p id="calendar-status" class="calendar-status" role="status" aria-live="polite">Выберите день, чтобы посмотреть записи.</p>
+      <p id="calendar-status" class="calendar-status m-0 shrink-0 border-0 border-t border-solid border-outline-variant px-6 py-4 text-label-compact text-on-surface-variant [overflow-wrap:anywhere] max-[759px]:px-3" role="status" aria-live="polite">Выберите день, чтобы посмотреть записи.</p>
     </dialog>
   </body>
 </html>

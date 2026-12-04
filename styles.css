@@ -1,8 +1,5 @@
 :root {
   color-scheme: light;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-  color: #1d2b3e;
-  background: #f5f6f8;
   font-synthesis: none;
   -webkit-text-size-adjust: 100%;
 }
@@ -15,66 +12,10 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button, input, select, textarea { min-width: 44px; min-height: 44px; }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #4275c6; outline-offset: 3px; }
 
-.page { width: min(1080px, calc(100% - 64px)); margin: 0 auto; padding: 32px 0 24px; }
-.eyebrow { margin: 0 0 12px; color: #3564bb; font-size: 11px; font-weight: 750; letter-spacing: 1.7px; }
-.weather-panel { margin: 24px 0 28px; padding: 24px; border: 1px solid #dce5f2; border-radius: 20px; background: #fff; }
-.weather-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; }
-.weather-status { margin: 0; color: #5c6f8a; font-size: 13px; line-height: 1.6; }
-.weather-status[data-state="error"] { color: #99602b; }
-#weather-refresh { flex-shrink: 0; }
-.weather-today { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 24px; border-radius: 14px; background: linear-gradient(115deg, #edf3ff, #f5f8fe); }
-.weather-today h2 { color: #365b94; font-size: 16px; }
-.weather-current-label { margin: 16px 0 2px; color: #63738c; font-size: 12px; }
-.weather-temperature-line { display: flex; align-items: center; gap: 16px; }
-.weather-icon { color: #d99b28; font-size: 44px; line-height: 1.3; }
-.weather-temperature { color: #244f9e; font-size: clamp(30px, 5vw, 46px); font-variant-numeric: tabular-nums; letter-spacing: -1.5px; line-height: 1.3; overflow-wrap: anywhere; }
-.weather-description { margin: 8px 0 0; color: #486392; font-size: 14px; }
-.weather-details { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: center; gap: 22px 16px; margin: 0; }
-.weather-details dt { margin-bottom: 7px; color: #63738c; font-size: 11px; line-height: 1.5; }
-.weather-details dd { margin: 0; color: #314f7c; font-size: 16px; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
-.weather-hourly-block { grid-column: 1 / -1; min-width: 0; }
-.weather-hourly-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; }
-.weather-hourly-heading h3 { margin: 0; color: #365b94; font-size: 14px; }
-.weather-hourly-heading span { color: #63738c; font-size: 11px; }
-.weather-hours { display: flex; gap: 8px; max-width: 100%; margin: 0; padding: 2px 0 10px; overflow-x: auto; list-style: none; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
-.weather-hours:focus-visible { outline: 3px solid #4275c6; outline-offset: 3px; border-radius: 8px; }
-.weather-hour { flex: 0 0 106px; min-width: 0; padding: 12px; border: 1px solid #dce5f2; border-radius: 10px; background: #ffffffc9; scroll-snap-align: start; }
-.weather-hour[aria-current="time"] { border-color: #7197d8; background: #e3edff; }
-.weather-hour time { display: block; min-height: 48px; color: #3c526f; font-size: 11px; font-weight: 650; line-height: 1.4; }
-.weather-hour-temperature { display: block; margin: 6px 0 8px; color: #244f9e; font-size: 18px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
-.weather-hour-description { min-height: 32px; margin: 0; color: #63738c; font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
-.weather-hour-rain { margin: 8px 0 0; color: #63738c; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
-.weather-week-heading { margin: 24px 0 14px; font-size: 17px; }
-.weather-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.weather-week > li { min-width: 0; }
-.weather-day { width: 100%; height: 100%; min-width: 44px; padding: 14px 10px; border: 1px solid #e2e7ef; border-radius: 12px; background: #fafbfd; color: inherit; text-align: left; }
+.weather-day { border: 1px solid #e2e7ef; border-radius: 12px; background: #fafbfd; color: inherit; }
 .weather-day[aria-current="date"] { border-color: #7197d8; background: #f0f5ff; }
 .weather-day:hover { border-color: #7197d8; }
 .weather-day[aria-pressed="true"] { border-color: #4275c6; background: #e3edff; box-shadow: inset 0 0 0 1px #4275c6; }
-.weather-day time { display: block; min-height: 34px; color: #3c526f; font-size: 12px; font-weight: 650; line-height: 1.5; }
-.weather-day-icon { display: block; margin: 10px 0 6px; color: #a47b32; font-size: 26px; }
-.weather-day-description { display: block; min-height: 36px; margin: 0 0 12px; color: #63738c; font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
-.weather-day-max, .weather-day-min, .weather-day-rain { display: block; margin: 6px 0 0; font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
-.weather-day-max { color: #244f9e; font-weight: 700; }
-.weather-day-min, .weather-day-rain { color: #63738c; }
-.weather-updated { margin: 16px 0 0; color: #697482; font-size: 11px; line-height: 1.6; }
-.weather-source { display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px; margin: 10px 0 -8px; color: #697482; font-size: 11px; line-height: 1.6; }
-.weather-source a { display: inline-flex; align-items: center; min-height: 44px; color: #496a9d; text-underline-offset: 3px; }
-.weather-source a:focus-visible { outline: 3px solid #4275c6; outline-offset: 3px; }
-.notice { padding: 16px 20px; border: 1px solid #e4c889; border-radius: 12px; background: #fff7e5; color: #6e4a0a; font-size: 14px; line-height: 1.6; }
-.calculators { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "converter discount" "calculator notes"; gap: 24px; align-items: start; }
-.converter-card { grid-area: converter; }
-.discount-card { grid-area: discount; }
-.basic-calculator { grid-area: calculator; }
-.notes-card { grid-area: notes; align-self: stretch; }
-.calculator { min-width: 0; display: flex; flex-direction: column; padding: 28px; background: #fff; border: 1px solid #e1e5eb; border-radius: 20px; box-shadow: 0 4px 20px #20355805; }
-.card-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
-.card-icon { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; flex: 0 0 auto; font-size: 24px; font-weight: 650; }
-.currency-icon { background: #edf2fd; color: #2f5eba; font-size: 20px; gap: 3px; }
-.currency-icon span { font-size: 13px; }
-.discount-icon { background: #eaf5ef; color: #277052; }
-h2 { margin: 0; font-size: 21px; font-weight: 650; letter-spacing: -.5px; }
-.card-heading p { margin: 6px 0 0; color: #697482; font-size: 12px; line-height: 1.5; }
 .direction-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-bottom: 24px; padding: 4px; border-radius: 12px; background: #f0f2f6; }
 .direction-button { padding: 8px 4px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: #5e697a; font-size: 13px; font-weight: 600; line-height: 1.4; }
 .direction-button[aria-pressed="true"] { background: #fff; color: #285ab9; border-color: #e0e6f0; box-shadow: 0 1px 3px #1f35550a; }
@@ -93,23 +34,6 @@ input[aria-invalid="true"] { border-color: #b33b35; }
 .discount-presets button { border: 1px solid #dbe3dd; border-radius: 10px; background: #fafcfb; color: #356b53; font-size: 14px; font-weight: 600; }
 .discount-presets button:hover { background: #edf6f0; }
 .discount-presets button[aria-pressed="true"] { background: #eaf5ef; border-color: #73a88c; color: #205c40; }
-.result-area { display: flex; align-items: center; min-height: 148px; padding: 22px; margin-top: auto; border: 1px solid #dde7fb; border-radius: 13px; background: #f1f5ff; }
-.result-area > div { width: 100%; min-width: 0; }
-.discount-result-area { border-color: #dcebe1; background: #f0f8f3; }
-.empty-result { width: 100%; margin: 0; color: #63738c; font-size: 14px; line-height: 1.75; }
-.discount-result-area .empty-result { color: #597365; }
-.result-label { margin: 0 0 8px; color: #486392; font-size: 13px; }
-.discount-result-area .result-label { color: #45715a; }
-.result-value { display: block; color: #244f9e; font-size: clamp(26px, 3vw, 36px); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -1px; line-height: 1.2; overflow-wrap: anywhere; }
-.discount-result-area .result-value { color: #24623e; }
-.savings-line { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin: 16px 0 0; padding-top: 13px; border-top: 1px solid #d5e6db; color: #4b6e58; font-size: 13px; }
-.savings-line output { font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.card-footnote { margin: 14px 0 0; color: #697482; font-size: 11px; line-height: 1.6; }
-.arithmetic-icon { background: #edf2fd; color: #2f5eba; }
-.basic-calculator .card-heading { margin-bottom: 20px; }
-.calculator-screen { min-width: 0; margin-bottom: 16px; padding: 18px; border: 1px solid #dde7fb; border-radius: 13px; background: #f1f5ff; text-align: right; }
-.calculator-expression { min-height: 21px; margin: 0 0 8px; color: #63738c; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
-.calculator-value { display: block; min-height: 44px; color: #244f9e; font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.4; overflow-wrap: anywhere; }
 .calculator-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .calculator-keys button { min-height: 52px; padding: 10px 4px; border: 1px solid #dbe2ed; border-radius: 10px; background: #fafbfd; color: #31465f; font-size: 21px; line-height: 1.4; }
 .calculator-keys button:hover { background: #edf2fb; }
@@ -118,7 +42,6 @@ input[aria-invalid="true"] { border-color: #b33b35; }
 .calculator-keys .calculator-operation[aria-pressed="true"] { border-color: #285ac2; background: #dce7fc; }
 .calculator-keys .calculator-equals { border-color: #285ac2; background: #285ac2; color: white; }
 .calculator-keys .calculator-equals:hover { background: #214fae; }
-.notes-icon { background: #fff4df; color: #8a6326; }
 .notes-field { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .notes-input { display: block; width: 100%; height: 300px; min-height: 240px; flex: 1; padding: 14px 16px; border: 1px solid #d9cfba; border-radius: 10px; background: #fffdf7; color: #1d2b3e; font-size: 16px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; resize: vertical; }
 .notes-input::placeholder { color: #788391; opacity: 1; }
@@ -127,61 +50,26 @@ input[aria-invalid="true"] { border-color: #b33b35; }
 .notes-status { margin: 12px 0 0; }
 .notes-status[data-state="saved"] { color: #277052; }
 .notes-status[data-state="error"] { color: #ac302b; }
-.page-footer { display: flex; justify-content: center; align-items: baseline; gap: 7px; margin-top: 28px; color: #637080; font-size: 12px; line-height: 1.7; }
-.page-footer span { color: #2b8265; }
 
 body.calendar-open { overflow: hidden; }
-.calendar-dialog { width: min(900px, calc(100% - 32px)); max-width: none; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid #dce3ee; border-radius: 20px; background: #fff; color: #1d2b3e; box-shadow: 0 24px 100px #152b4d33; }
-.calendar-dialog[open] { display: flex; flex-direction: column; }
-.calendar-dialog::backdrop { background: #15253a80; backdrop-filter: blur(3px); }
 .quiet-button { padding: 10px 12px; border: 1px solid #dce3ee; border-radius: 10px; background: #fff; color: #49617f; font-size: 13px; line-height: 1.5; }
 .quiet-button:hover { background: #f0f4fb; }
 .quiet-button:disabled { cursor: default; opacity: .4; }
 #calendar-close { white-space: nowrap; }
 #calendar-close span { margin-left: 8px; font-size: 18px; }
-.calendar-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 24px; padding: 24px; overflow-y: auto; min-height: 0; overscroll-behavior: contain; }
-.calendar-notice { grid-column: 1 / -1; margin: 0; }
-.month-panel, .calendar-details { min-width: 0; }
-.month-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-.month-heading h3 { margin: 0; font-size: 19px; text-transform: capitalize; }
 .month-navigation { display: flex; gap: 4px; }
 .month-arrow { width: 44px; padding: 4px; font-size: 26px; line-height: 1; }
 .today-button { padding: 8px 14px; margin-bottom: 12px; border: 1px solid #dce5f6; border-radius: 9px; background: #f1f5ff; color: #285ab9; font-size: 12px; font-weight: 600; }
 .today-button:hover { background: #e6edfc; }
-.calendar-weekdays, .calendar-days { display: grid; grid-template-columns: repeat(7, minmax(44px, 1fr)); gap: 3px; }
-.calendar-weekdays { margin-bottom: 6px; }
-.calendar-weekdays span { padding: 9px 0; color: #697482; text-align: center; font-size: 11px; }
-.calendar-day { position: relative; min-height: 46px; padding: 8px 2px 13px; border: 1px solid transparent; border-radius: 10px; background: #fff; color: #31465f; font-size: 14px; font-variant-numeric: tabular-nums; }
+.calendar-day { border: 1px solid transparent; border-radius: 10px; background: #fff; color: #31465f; font-size: 14px; font-variant-numeric: tabular-nums; }
 .calendar-day:hover { background: #f0f4fb; }
 .calendar-day[aria-current="date"] { border-color: #7197d8; color: #285ab9; font-weight: 750; }
 .calendar-day[aria-pressed="true"] { border-color: #285ac2; background: #285ac2; color: #fff; }
 .calendar-day.has-entries::after { content: ""; position: absolute; bottom: 6px; left: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: #338064; }
 .calendar-day.has-entries[aria-pressed="true"]::after { background: #fff; }
-.calendar-legend { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 20px 0; color: #637080; font-size: 11px; }
-.calendar-legend span { display: flex; align-items: center; gap: 6px; }
-.calendar-legend i { display: inline-block; flex: 0 0 auto; }
-.legend-today { width: 12px; height: 12px; border: 1px solid #7197d8; border-radius: 4px; }
-.legend-entry { width: 5px; height: 5px; border-radius: 50%; background: #338064; }
-.calendar-hint { margin: 0; color: #697482; font-size: 11px; line-height: 1.8; }
-.calendar-details { padding-left: 24px; border-left: 1px solid #e7ebf1; }
-.selected-date-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 4px 0 20px; }
-.selected-date-heading > div { min-width: 0; }
-.selected-date-heading .eyebrow { margin-bottom: 8px; font-size: 9px; letter-spacing: 1px; }
-.selected-date-heading h3 { margin: 0; font-size: 18px; line-height: 1.45; overflow-wrap: anywhere; }
 .primary-button { padding: 11px 15px; border: 1px solid #285ac2; border-radius: 10px; background: #285ac2; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.5; }
 .primary-button:hover { background: #214fae; }
 #calendar-add { flex-shrink: 0; }
-.calendar-empty { margin: 0; padding: 30px 16px; border: 1px dashed #d3ddeb; border-radius: 12px; background: #f8fafd; color: #637080; text-align: center; font-size: 13px; line-height: 1.7; }
-.calendar-entries { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.calendar-entry { min-width: 0; padding: 16px; border: 1px solid #e1e7ef; border-radius: 12px; background: #fafbfd; }
-.entry-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; color: #526d91; font-size: 11px; }
-.entry-type { padding: 4px 8px; border-radius: 6px; background: #eaf0fc; }
-.entry-type[data-type="birthday"] { background: #f6eafa; color: #7b488c; }
-.entry-type[data-type="deadline"] { background: #fff0df; color: #88551a; }
-.entry-type[data-type="note"] { background: #e8f2ed; color: #37644c; }
-.calendar-entry h4 { margin: 12px 0 0; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
-.entry-note { margin: 8px 0 0; color: #5e6c7d; font-size: 12px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
-.entry-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .entry-actions .quiet-button { padding: 8px 11px; font-size: 12px; }
 .delete-entry { color: #a33a34; }
 .entry-form { padding-top: 4px; }
@@ -195,39 +83,10 @@ body.calendar-open { overflow: hidden; }
 .entry-date-fields { display: grid; grid-template-columns: minmax(0, 1fr); }
 .optional-label { display: inline; margin-left: 3px; color: #697482; font-size: 10px; font-weight: 400; }
 .entry-save { width: 100%; }
-.calendar-status { flex-shrink: 0; margin: 0; padding: 14px 24px; border-top: 1px solid #e7ebf1; color: #637080; font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
 
 @media (max-width: 759px) {
-  .calendar-dialog { width: calc(100% - 16px); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); border-radius: 16px; }
   #calendar-close { padding: 8px 10px; font-size: 12px; }
   #calendar-close span { margin-left: 4px; }
-  .calendar-body { grid-template-columns: minmax(0, 1fr); padding: 16px 12px; gap: 24px; }
-  .calendar-weekdays, .calendar-days { gap: 2px; }
-  .calendar-details { padding: 24px 0 0; border-left: 0; border-top: 1px solid #e7ebf1; }
-  .calendar-status { padding: 12px; }
-}
-
-@media (max-width: 799px) {
-  .page { width: min(520px, calc(100% - 32px)); padding-top: 24px; }
-  .weather-panel { margin-top: 20px; padding: 18px; border-radius: 16px; }
-  .weather-today { grid-template-columns: minmax(0, 1fr); padding: 18px; gap: 22px; }
-  .weather-week { grid-template-columns: minmax(0, 1fr); }
-  .weather-day { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr) minmax(0, .8fr); align-items: center; gap: 4px 8px; padding: 12px; }
-  .weather-day time { grid-column: 1; grid-row: 1 / span 2; min-height: 0; }
-  .weather-day-icon { display: none; }
-  .weather-day-description { grid-column: 2; grid-row: 1; min-height: 0; margin: 0; }
-  .weather-day-rain { grid-column: 2; grid-row: 2; margin: 0; }
-  .weather-day-max { grid-column: 3; grid-row: 1; margin: 0; }
-  .weather-day-min { grid-column: 3; grid-row: 2; margin: 0; }
-  .weather-details { gap: 18px 12px; }
-  .weather-source { gap: 0 6px; }
-  .calculators { grid-template-columns: minmax(0, 1fr); grid-template-areas: "converter" "calculator" "notes" "discount"; gap: 20px; }
-  .calculator { padding: 22px 20px; border-radius: 16px; }
-  .card-heading { gap: 12px; margin-bottom: 24px; }
-  h2 { font-size: 20px; }
-  .card-heading p { font-size: 11px; }
-  .result-value { font-size: 32px; }
-  .page-footer { justify-content: flex-start; margin-top: 24px; font-size: 11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -355,14 +355,14 @@
       const title = `По часам · ${dayLabel.format(new Date(`${selectedDate}T12:00:00Z`))}`;
       if (heading.textContent !== title) heading.textContent = title;
       const cards = hours.map((hour) => {
-        const card = element("li", "weather-hour", "");
+        const card = element("li", "weather-hour min-w-0 flex-[0_0_106px] snap-start rounded-sm border border-solid border-outline-variant bg-surface p-3 aria-[current=time]:border-primary aria-[current=time]:bg-secondary-container", "");
         const isCurrent = hour.time === currentTime;
         if (isCurrent) card.setAttribute("aria-current", "time");
-        const time = element("time", "", `${hour.time.slice(11)}${isCurrent ? " · текущий интервал" : ""}`);
+        const time = element("time", "block min-h-12 text-label-compact font-semibold text-on-surface-variant", `${hour.time.slice(11)}${isCurrent ? " · текущий интервал" : ""}`);
         time.dateTime = hour.time;
         const [description] = conditions.get(hour.code) || ["Нет данных"];
-        card.append(time, element("strong", "weather-hour-temperature", temperature(hour.temperature)),
-          element("p", "weather-hour-description", description), element("p", "weather-hour-rain", `Осадки ${rain(hour.rain)}`));
+        card.append(time, element("strong", "weather-hour-temperature my-2 block text-title-section text-primary [overflow-wrap:anywhere]", temperature(hour.temperature)),
+          element("p", "weather-hour-description m-0 min-h-8 text-label-compact text-on-surface-variant [overflow-wrap:anywhere]", description), element("p", "weather-hour-rain mt-2 mb-0 text-label-small font-normal text-on-surface-variant [overflow-wrap:anywhere]", `Осадки ${rain(hour.rain)}`));
         return card;
       });
       list.replaceChildren(...cards);
@@ -383,21 +383,21 @@
       if (renderedForecast !== forecast || renderedToday !== today) {
         const focusedDate = document.activeElement?.dataset.weatherDate;
         week.replaceChildren(...forecast.days.map((day) => {
-          const item = element("li", "", "");
-          const card = element("button", "weather-day", "");
+          const item = element("li", "min-w-0", "");
+          const card = element("button", "weather-day h-full min-w-11 w-full px-[10px] py-[14px] text-left max-[799px]:grid max-[799px]:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)_minmax(0,.8fr)] max-[799px]:items-center max-[799px]:gap-x-2 max-[799px]:gap-y-1 max-[799px]:p-3", "");
           card.type = "button";
           card.dataset.weatherDate = day.date;
           card.setAttribute("aria-controls", "weather-hours");
-          const date = element("time", "", `${day.date === today ? "Сегодня · " : ""}${dayLabel.format(new Date(`${day.date}T12:00:00Z`))}`);
+          const date = element("time", "block min-h-[34px] text-label font-semibold text-on-surface-variant max-[799px]:col-start-1 max-[799px]:row-start-1 max-[799px]:row-span-2 max-[799px]:min-h-0", `${day.date === today ? "Сегодня · " : ""}${dayLabel.format(new Date(`${day.date}T12:00:00Z`))}`);
           date.dateTime = day.date;
           if (day.date === today) card.setAttribute("aria-current", "date");
           const [text, symbol] = conditions.get(day.code) || ["Нет данных", "—"];
-          const image = element("span", "weather-day-icon", symbol);
+          const image = element("span", "weather-day-icon my-2 block text-icon-weather text-tertiary max-[799px]:hidden", symbol);
           image.setAttribute("aria-hidden", "true");
-          card.append(date, image, element("span", "weather-day-description", text),
-            element("span", "weather-day-max", `Макс. ${temperature(day.max)}`),
-            element("span", "weather-day-min", `Мин. ${temperature(day.min)}`),
-            element("span", "weather-day-rain", `Осадки ${rain(day.rain)}`));
+          card.append(date, image, element("span", "weather-day-description mt-0 mb-4 block min-h-9 text-label-compact text-on-surface-variant [overflow-wrap:anywhere] max-[799px]:col-start-2 max-[799px]:row-start-1 max-[799px]:m-0 max-[799px]:min-h-0", text),
+            element("span", "weather-day-max mt-2 block text-label-compact font-bold text-primary [overflow-wrap:anywhere] max-[799px]:col-start-3 max-[799px]:row-start-1 max-[799px]:m-0", `Макс. ${temperature(day.max)}`),
+            element("span", "weather-day-min mt-2 block text-label-compact text-on-surface-variant [overflow-wrap:anywhere] max-[799px]:col-start-3 max-[799px]:row-start-2 max-[799px]:m-0", `Мин. ${temperature(day.min)}`),
+            element("span", "weather-day-rain mt-2 block text-label-compact text-on-surface-variant [overflow-wrap:anywhere] max-[799px]:col-start-2 max-[799px]:row-start-2 max-[799px]:m-0", `Осадки ${rain(day.rain)}`));
           item.append(card);
           return item;
         }));
@@ -802,7 +802,7 @@
         const count = counts.get(key) || 0;
         const button = document.createElement("button");
         button.type = "button";
-        button.className = `calendar-day${count ? " has-entries" : ""}`;
+        button.className = `calendar-day relative min-h-[46px] px-[2px] pt-2 pb-[13px]${count ? " has-entries" : ""}`;
         button.textContent = day;
         button.dataset.date = key;
         button.tabIndex = key === selectedDate ? 0 : -1;
@@ -817,12 +817,12 @@
 
     function createEntryCard(entry) {
       const item = document.createElement("li");
-      item.className = "calendar-entry";
+      item.className = "calendar-entry min-w-0 rounded-md border border-solid border-outline-variant bg-surface-container p-4";
       item.dataset.entryId = entry.id;
       const meta = document.createElement("div");
-      meta.className = "entry-meta";
+      meta.className = "entry-meta flex flex-wrap items-center justify-between gap-2 text-label-compact text-on-surface-variant";
       const type = document.createElement("span");
-      type.className = "entry-type";
+      type.className = "entry-type rounded-sm bg-primary-container px-2 py-0 text-on-primary-container data-[type=birthday]:bg-secondary-container data-[type=birthday]:text-on-secondary-container data-[type=deadline]:bg-tertiary-container data-[type=deadline]:text-on-tertiary-container data-[type=note]:bg-surface-variant data-[type=note]:text-on-surface-variant";
       type.dataset.type = entry.type;
       type.textContent = types.get(entry.type);
       meta.append(type);
@@ -833,16 +833,17 @@
         meta.append(time);
       }
       const title = document.createElement("h4");
+      title.className = "mt-4 mb-0 text-body-medium font-semibold whitespace-pre-wrap [overflow-wrap:anywhere]";
       title.textContent = entry.title;
       item.append(meta, title);
       if (entry.note) {
         const note = document.createElement("p");
-        note.className = "entry-note";
+        note.className = "entry-note mt-2 mb-0 text-body-small whitespace-pre-wrap text-on-surface-variant [overflow-wrap:anywhere]";
         note.textContent = entry.note;
         item.append(note);
       }
       const actions = document.createElement("div");
-      actions.className = "entry-actions";
+      actions.className = "entry-actions mt-4 flex flex-wrap gap-2";
       const edit = document.createElement("button");
       edit.type = "button";
       edit.className = "quiet-button edit-entry";
