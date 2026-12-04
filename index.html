@@ -65,6 +65,15 @@
         --text-body-small: 12px;
         --text-body-small--line-height: 1.5;
         --text-body-small--font-weight: 400;
+        --text-body-input: 19px;
+        --text-body-input--line-height: 1.5;
+        --text-body-input--font-weight: 400;
+        --text-body-placeholder: 15px;
+        --text-body-placeholder--line-height: 1.5;
+        --text-body-placeholder--font-weight: 400;
+        --text-body-notes: 16px;
+        --text-body-notes--line-height: 1.7;
+        --text-body-notes--font-weight: 400;
         --text-label: 12px;
         --text-label--line-height: 1.5;
         --text-label--font-weight: 400;
@@ -166,14 +175,14 @@
             <div class="weather-hourly-block col-span-full min-w-0">
               <div class="weather-hourly-heading mb-4 flex flex-wrap items-center justify-between gap-2"><h3 id="weather-hourly-heading" class="m-0 text-body-medium font-semibold text-on-primary-container" aria-live="polite">По часам</h3><span class="text-label-compact text-on-primary-container">Каждые 3 ч · время Алматы</span></div>
               <ul id="weather-hours" class="weather-hours m-0 flex max-w-full snap-x snap-proximity list-none gap-2 overflow-x-auto overscroll-x-contain rounded-sm px-0 py-2 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary" tabindex="0" aria-labelledby="weather-hourly-heading"></ul>
-              <p id="weather-hours-empty" class="field-hint" hidden>Нет почасовых данных для этой даты.</p>
+              <p id="weather-hours-empty" class="field-hint mt-2 mb-0 text-body-small text-on-surface-variant [overflow-wrap:anywhere]" hidden>Нет почасовых данных для этой даты.</p>
             </div>
           </div>
           <h2 id="weather-week-heading" class="weather-week-heading mt-6 mb-4 text-title-section text-on-surface">На 7 дней</h2>
           <ul id="weather-week" class="weather-week m-0 grid list-none grid-cols-7 gap-2 p-0 max-[799px]:grid-cols-1" aria-labelledby="weather-week-heading"></ul>
           <p id="weather-updated" class="weather-updated mt-4 mb-0 text-label-compact text-on-surface-variant"></p>
         </div>
-        <p id="weather-storage-warning" class="field-error" role="status" hidden>Сохранить прогноз для просмотра без интернета не удалось.</p>
+        <p id="weather-storage-warning" class="field-error mt-2 mb-0 text-body-small text-error [overflow-wrap:anywhere]" role="status" hidden>Сохранить прогноз для просмотра без интернета не удалось.</p>
         <p class="weather-source mt-2 -mb-2 flex flex-wrap items-center gap-x-2 gap-y-0 text-label-compact text-on-surface-variant">Источник: <a class="inline-flex min-h-11 items-center text-primary underline-offset-3 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a><span aria-hidden="true">·</span><a class="inline-flex min-h-11 items-center text-primary underline-offset-3 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a><span>Температуры округлены</span></p>
       </section>
 
@@ -193,17 +202,17 @@
               <button type="button" class="direction-button" data-direction="kzt-usd" aria-pressed="false">Тенге → Доллары</button>
             </div>
 
-            <div class="field">
-              <label for="exchange-rate">Курс: ₸ за 1 $</label>
-              <input id="exchange-rate" type="text" inputmode="decimal" maxlength="48" placeholder="Например, 500" aria-describedby="rate-hint rate-error" spellcheck="false">
-              <p id="rate-hint" class="field-hint">Введите курс вручную</p>
-              <p id="rate-error" class="field-error" hidden></p>
+            <div class="field mb-6 min-w-0">
+              <label for="exchange-rate" class="mb-2 block text-label-medium font-semibold text-on-surface">Курс: ₸ за 1 $</label>
+              <input id="exchange-rate" type="text" inputmode="decimal" maxlength="48" placeholder="Например, 500" aria-describedby="rate-hint rate-error" spellcheck="false" class="min-h-11 min-w-11 w-full rounded-md font-sans border border-solid border-outline bg-surface text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary aria-invalid:border-error aria-invalid:hover:border-error aria-invalid:focus:border-error aria-invalid:focus-visible:outline-error transition-colors duration-150 motion-reduce:transition-none block px-4 py-2 placeholder:text-body-placeholder placeholder:text-on-surface-variant placeholder:opacity-100 h-[54px] text-body-input tabular-nums">
+              <p id="rate-hint" class="field-hint mt-2 mb-0 text-body-small text-on-surface-variant [overflow-wrap:anywhere]">Введите курс вручную</p>
+              <p id="rate-error" class="field-error mt-2 mb-0 text-body-small text-error [overflow-wrap:anywhere]" hidden></p>
             </div>
 
-            <div class="field">
-              <label id="amount-label" for="currency-amount">Сумма, $</label>
-              <input id="currency-amount" type="text" inputmode="decimal" maxlength="48" placeholder="Например, 20" aria-describedby="amount-error" spellcheck="false">
-              <p id="amount-error" class="field-error" hidden></p>
+            <div class="field mb-6 min-w-0">
+              <label id="amount-label" for="currency-amount" class="mb-2 block text-label-medium font-semibold text-on-surface">Сумма, $</label>
+              <input id="currency-amount" type="text" inputmode="decimal" maxlength="48" placeholder="Например, 20" aria-describedby="amount-error" spellcheck="false" class="min-h-11 min-w-11 w-full rounded-md font-sans border border-solid border-outline bg-surface text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary aria-invalid:border-error aria-invalid:hover:border-error aria-invalid:focus:border-error aria-invalid:focus-visible:outline-error transition-colors duration-150 motion-reduce:transition-none block px-4 py-2 placeholder:text-body-placeholder placeholder:text-on-surface-variant placeholder:opacity-100 h-[54px] text-body-input tabular-nums">
+              <p id="amount-error" class="field-error mt-2 mb-0 text-body-small text-error [overflow-wrap:anywhere]" hidden></p>
             </div>
           </form>
 
@@ -226,7 +235,7 @@
           <div class="calculator-screen mb-4 min-w-0 rounded-lg border border-solid border-outline-variant bg-primary-container p-4 text-right" role="status" aria-live="polite" aria-atomic="true">
             <p id="calculator-expression" class="calculator-expression mt-0 mb-2 min-h-[21px] text-label-medium text-on-primary-container [overflow-wrap:anywhere]"></p>
             <output id="calculator-value" class="calculator-value block min-h-11 text-display-calculator text-primary tabular-nums [overflow-wrap:anywhere]" aria-label="Число или результат">0</output>
-            <p id="calculator-error" class="field-error" hidden></p>
+            <p id="calculator-error" class="field-error mt-2 mb-0 text-body-small text-error [overflow-wrap:anywhere]" hidden></p>
           </div>
 
           <div id="calculator-keys" class="calculator-keys" role="group" aria-label="Кнопки калькулятора">
@@ -251,7 +260,7 @@
             <button type="button" data-calc="equals" class="calculator-equals" aria-label="Получить результат">=</button>
           </div>
           <p class="card-footnote mt-4 mb-0 text-label-compact text-on-surface-variant">Действия выполняются по порядку. Результат — по кнопке «=».</p>
-          <p id="calculator-storage-warning" class="field-error" role="status" hidden>Расчёт работает, но браузер не разрешил сохранить данные.</p>
+          <p id="calculator-storage-warning" class="field-error mt-2 mb-0 text-body-small text-error [overflow-wrap:anywhere]" role="status" hidden>Расчёт работает, но браузер не разрешил сохранить данные.</p>
         </section>
 
         <section class="calculator notes-card col-start-2 row-start-2 flex min-w-0 flex-col self-stretch rounded-xl border border-solid border-outline-variant bg-surface p-7 shadow-level-1 max-[799px]:col-start-1 max-[799px]:row-start-3 max-[799px]:rounded-lg max-[799px]:px-5 max-[799px]:py-[22px]" aria-labelledby="notes-heading">
@@ -259,11 +268,11 @@
             <span class="card-icon notes-icon flex size-12 shrink-0 items-center justify-center rounded-lg bg-tertiary-container text-icon-card text-tertiary" aria-hidden="true">≡</span>
             <div><h2 id="notes-heading" class="m-0 text-title-medium tracking-title max-[799px]:text-title-small">Заметки</h2><p class="mt-2 mb-0 text-body-small text-on-surface-variant max-[799px]:text-label-compact">Текст и ссылки под рукой</p></div>
           </header>
-          <div class="notes-field">
-            <label for="notes-text">Текст заметки</label>
-            <textarea id="notes-text" class="notes-input" rows="12" placeholder="Напишите или вставьте текст и ссылки" aria-describedby="notes-status"></textarea>
+          <div class="notes-field flex min-h-0 flex-1 flex-col">
+            <label for="notes-text" class="mb-2 block text-label-medium font-semibold text-on-surface">Текст заметки</label>
+            <textarea id="notes-text" class="notes-input min-h-11 min-w-11 w-full rounded-md font-sans border border-solid border-outline bg-surface text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary aria-invalid:border-error aria-invalid:hover:border-error aria-invalid:focus:border-error aria-invalid:focus-visible:outline-error transition-colors duration-150 motion-reduce:transition-none block h-[300px] min-h-60 flex-1 resize-y p-4 text-body-notes whitespace-pre-wrap [overflow-wrap:anywhere] placeholder:text-body placeholder:text-on-surface-variant placeholder:opacity-100" rows="12" placeholder="Напишите или вставьте текст и ссылки" aria-describedby="notes-status"></textarea>
           </div>
-          <p id="notes-status" class="notes-status field-hint" role="status">Сохраняется в этом браузере</p>
+          <p id="notes-status" class="notes-status field-hint mb-0 text-body-small text-on-surface-variant [overflow-wrap:anywhere] mt-4 data-[state=saved]:text-primary data-[state=error]:text-error" role="status">Сохраняется в этом браузере</p>
         </section>
 
         <section class="calculator discount-card col-start-2 row-start-1 flex min-w-0 flex-col rounded-xl border border-solid border-outline-variant bg-surface p-7 shadow-level-1 max-[799px]:col-start-1 max-[799px]:row-start-4 max-[799px]:rounded-lg max-[799px]:px-5 max-[799px]:py-[22px]" aria-labelledby="discount-heading">
@@ -273,16 +282,16 @@
           </header>
 
           <form id="discount-form" novalidate autocomplete="off">
-            <div class="field">
-              <label for="product-price">Цена, ₸</label>
-              <input id="product-price" type="text" inputmode="numeric" maxlength="48" placeholder="Например, 15 000" aria-describedby="price-error" spellcheck="false">
-              <p id="price-error" class="field-error" hidden></p>
+            <div class="field mb-6 min-w-0">
+              <label for="product-price" class="mb-2 block text-label-medium font-semibold text-on-surface">Цена, ₸</label>
+              <input id="product-price" type="text" inputmode="numeric" maxlength="48" placeholder="Например, 15 000" aria-describedby="price-error" spellcheck="false" class="min-h-11 min-w-11 w-full rounded-md font-sans border border-solid border-outline bg-surface text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary aria-invalid:border-error aria-invalid:hover:border-error aria-invalid:focus:border-error aria-invalid:focus-visible:outline-error transition-colors duration-150 motion-reduce:transition-none block px-4 py-2 placeholder:text-body-placeholder placeholder:text-on-surface-variant placeholder:opacity-100 h-[54px] text-body-input tabular-nums">
+              <p id="price-error" class="field-error mt-2 mb-0 text-body-small text-error [overflow-wrap:anywhere]" hidden></p>
             </div>
 
-            <div class="field">
-              <label for="discount-percent">Скидка, %</label>
-              <input id="discount-percent" type="text" inputmode="decimal" maxlength="48" placeholder="От 0 до 100" aria-describedby="percent-error" spellcheck="false">
-              <p id="percent-error" class="field-error" hidden></p>
+            <div class="field mb-6 min-w-0">
+              <label for="discount-percent" class="mb-2 block text-label-medium font-semibold text-on-surface">Скидка, %</label>
+              <input id="discount-percent" type="text" inputmode="decimal" maxlength="48" placeholder="От 0 до 100" aria-describedby="percent-error" spellcheck="false" class="min-h-11 min-w-11 w-full rounded-md font-sans border border-solid border-outline bg-surface text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary aria-invalid:border-error aria-invalid:hover:border-error aria-invalid:focus:border-error aria-invalid:focus-visible:outline-error transition-colors duration-150 motion-reduce:transition-none block px-4 py-2 placeholder:text-body-placeholder placeholder:text-on-surface-variant placeholder:opacity-100 h-[54px] text-body-input tabular-nums">
+              <p id="percent-error" class="field-error mt-2 mb-0 text-body-small text-error [overflow-wrap:anywhere]" hidden></p>
             </div>
 
             <div class="discount-presets" role="group" aria-label="Выбрать скидку">
@@ -338,7 +347,7 @@
 
         <section class="calendar-details min-w-0 border-0 border-l border-solid border-outline-variant pl-6 max-[759px]:border-t max-[759px]:border-l-0 max-[759px]:pt-6 max-[759px]:pl-0" aria-labelledby="calendar-selected-date">
           <div class="selected-date-heading mt-0 mb-6 flex items-start justify-between gap-4">
-            <div class="min-w-0"><p class="eyebrow mt-0 mb-2 text-label-small tracking-label text-primary">ВЫБРАННЫЙ ДЕНЬ</p><h3 id="calendar-selected-date" class="m-0 text-title-section [overflow-wrap:anywhere]"></h3><p id="calendar-count" class="field-hint"></p></div>
+            <div class="min-w-0"><p class="eyebrow mt-0 mb-2 text-label-small tracking-label text-primary">ВЫБРАННЫЙ ДЕНЬ</p><h3 id="calendar-selected-date" class="m-0 text-title-section [overflow-wrap:anywhere]"></h3><p id="calendar-count" class="field-hint mt-2 mb-0 text-body-small text-on-surface-variant [overflow-wrap:anywhere]"></p></div>
             <button id="calendar-add" class="primary-button" type="button">+ Добавить</button>
           </div>
 
@@ -347,34 +356,34 @@
             <ul id="calendar-entries" class="calendar-entries m-0 grid list-none gap-4 p-0"></ul>
           </div>
 
-          <form id="calendar-entry-form" class="entry-form" novalidate autocomplete="off" hidden>
-            <div class="entry-form-heading"><h4 id="entry-form-heading">Новая запись</h4><button id="calendar-cancel" class="quiet-button" type="button">Отмена</button></div>
-            <div class="field">
-              <label for="entry-title">Название</label>
-              <input id="entry-title" type="text" maxlength="100" placeholder="Что запомнить?" aria-describedby="entry-title-error" required>
-              <p id="entry-title-error" class="field-error" hidden></p>
+          <form id="calendar-entry-form" class="entry-form pt-2" novalidate autocomplete="off" hidden>
+            <div class="entry-form-heading mb-4 flex items-center justify-between gap-2"><h4 id="entry-form-heading" class="m-0 text-body font-bold">Новая запись</h4><button id="calendar-cancel" class="quiet-button" type="button">Отмена</button></div>
+            <div class="field min-w-0 mb-4">
+              <label for="entry-title" class="mb-2 block text-label-medium font-semibold text-on-surface">Название</label>
+              <input id="entry-title" type="text" maxlength="100" placeholder="Что запомнить?" aria-describedby="entry-title-error" required class="min-h-11 min-w-11 w-full rounded-md font-sans border border-solid border-outline bg-surface text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary aria-invalid:border-error aria-invalid:hover:border-error aria-invalid:focus:border-error aria-invalid:focus-visible:outline-error transition-colors duration-150 motion-reduce:transition-none block px-4 py-2 placeholder:text-body-placeholder placeholder:text-on-surface-variant placeholder:opacity-100 h-[50px] text-body">
+              <p id="entry-title-error" class="field-error mt-2 mb-0 text-body-small text-error [overflow-wrap:anywhere]" hidden></p>
             </div>
-            <div class="field">
-              <label for="entry-type">Тип записи</label>
-              <select id="entry-type" aria-describedby="entry-type-error"><option value="reminder">Напоминание</option><option value="note">Заметка</option><option value="deadline">Дедлайн</option><option value="birthday">День рождения</option><option value="event">Событие</option></select>
-              <p id="entry-type-error" class="field-error" hidden></p>
+            <div class="field min-w-0 mb-4">
+              <label for="entry-type" class="mb-2 block text-label-medium font-semibold text-on-surface">Тип записи</label>
+              <select id="entry-type" aria-describedby="entry-type-error" class="min-h-11 min-w-11 w-full rounded-md font-sans border border-solid border-outline bg-surface text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary aria-invalid:border-error aria-invalid:hover:border-error aria-invalid:focus:border-error aria-invalid:focus-visible:outline-error transition-colors duration-150 motion-reduce:transition-none block px-4 py-2 placeholder:text-body-placeholder placeholder:text-on-surface-variant placeholder:opacity-100 h-[50px] text-body"><option value="reminder">Напоминание</option><option value="note">Заметка</option><option value="deadline">Дедлайн</option><option value="birthday">День рождения</option><option value="event">Событие</option></select>
+              <p id="entry-type-error" class="field-error mt-2 mb-0 text-body-small text-error [overflow-wrap:anywhere]" hidden></p>
             </div>
-            <div class="entry-date-fields">
-              <div class="field">
-                <label for="entry-date">Дата</label>
-                <input id="entry-date" type="date" min="0001-01-01" max="9999-12-31" aria-describedby="entry-date-error" required>
-                <p id="entry-date-error" class="field-error" hidden></p>
+            <div class="entry-date-fields grid grid-cols-1">
+              <div class="field min-w-0 mb-4">
+                <label for="entry-date" class="mb-2 block text-label-medium font-semibold text-on-surface">Дата</label>
+                <input id="entry-date" type="date" min="0001-01-01" max="9999-12-31" aria-describedby="entry-date-error" required class="min-h-11 min-w-11 w-full rounded-md font-sans border border-solid border-outline bg-surface text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary aria-invalid:border-error aria-invalid:hover:border-error aria-invalid:focus:border-error aria-invalid:focus-visible:outline-error transition-colors duration-150 motion-reduce:transition-none block px-4 py-2 placeholder:text-body-placeholder placeholder:text-on-surface-variant placeholder:opacity-100 h-[50px] text-body">
+                <p id="entry-date-error" class="field-error mt-2 mb-0 text-body-small text-error [overflow-wrap:anywhere]" hidden></p>
               </div>
-              <div class="field">
-                <label for="entry-time">Время <span class="optional-label">необязательно</span></label>
-                <input id="entry-time" type="text" maxlength="5" placeholder="18:00" aria-describedby="entry-time-error" spellcheck="false">
-                <p id="entry-time-error" class="field-error" hidden></p>
+              <div class="field min-w-0 mb-4">
+                <label for="entry-time" class="mb-2 block text-label-medium font-semibold text-on-surface">Время <span class="optional-label ml-2 inline text-label-small font-normal text-on-surface-variant">необязательно</span></label>
+                <input id="entry-time" type="text" maxlength="5" placeholder="18:00" aria-describedby="entry-time-error" spellcheck="false" class="min-h-11 min-w-11 w-full rounded-md font-sans border border-solid border-outline bg-surface text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary aria-invalid:border-error aria-invalid:hover:border-error aria-invalid:focus:border-error aria-invalid:focus-visible:outline-error transition-colors duration-150 motion-reduce:transition-none block px-4 py-2 placeholder:text-body-placeholder placeholder:text-on-surface-variant placeholder:opacity-100 h-[50px] text-body">
+                <p id="entry-time-error" class="field-error mt-2 mb-0 text-body-small text-error [overflow-wrap:anywhere]" hidden></p>
               </div>
             </div>
-            <div class="field">
-              <label for="entry-note">Заметка <span class="optional-label">необязательно</span></label>
-              <textarea id="entry-note" rows="4" maxlength="1000" placeholder="Подробности, которые пригодятся" aria-describedby="entry-note-error"></textarea>
-              <p id="entry-note-error" class="field-error" hidden></p>
+            <div class="field min-w-0 mb-4">
+              <label for="entry-note" class="mb-2 block text-label-medium font-semibold text-on-surface">Заметка <span class="optional-label ml-2 inline text-label-small font-normal text-on-surface-variant">необязательно</span></label>
+              <textarea id="entry-note" rows="4" maxlength="1000" placeholder="Подробности, которые пригодятся" aria-describedby="entry-note-error" class="min-h-11 min-w-11 w-full rounded-md font-sans border border-solid border-outline bg-surface text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary aria-invalid:border-error aria-invalid:hover:border-error aria-invalid:focus:border-error aria-invalid:focus-visible:outline-error transition-colors duration-150 motion-reduce:transition-none block min-h-28 resize-y p-4 text-body whitespace-pre-wrap [overflow-wrap:anywhere] placeholder:text-body placeholder:text-on-surface-variant placeholder:opacity-100"></textarea>
+              <p id="entry-note-error" class="field-error mt-2 mb-0 text-body-small text-error [overflow-wrap:anywhere]" hidden></p>
             </div>
             <button class="primary-button entry-save" type="submit">Сохранить</button>
           </form>

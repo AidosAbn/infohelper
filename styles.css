@@ -7,10 +7,10 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; }
-button, input, select, textarea { font: inherit; }
+button { font: inherit; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-button, input, select, textarea { min-width: 44px; min-height: 44px; }
-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #4275c6; outline-offset: 3px; }
+button { min-width: 44px; min-height: 44px; }
+button:focus-visible { outline: 3px solid #4275c6; outline-offset: 3px; }
 
 .weather-day { border: 1px solid #e2e7ef; border-radius: 12px; background: #fafbfd; color: inherit; }
 .weather-day[aria-current="date"] { border-color: #7197d8; background: #f0f5ff; }
@@ -20,16 +20,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .direction-button { padding: 8px 4px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: #5e697a; font-size: 13px; font-weight: 600; line-height: 1.4; }
 .direction-button[aria-pressed="true"] { background: #fff; color: #285ab9; border-color: #e0e6f0; box-shadow: 0 1px 3px #1f35550a; }
 .direction-button:hover { color: #224fa5; }
-.field { margin-bottom: 22px; min-width: 0; }
-label { display: block; margin-bottom: 9px; font-size: 13px; font-weight: 650; }
-input { display: block; width: 100%; height: 54px; padding: 12px 15px; border: 1px solid #cbd3de; border-radius: 10px; background: #fff; color: #1d2b3e; font-size: 19px; font-variant-numeric: tabular-nums; transition: border-color .15s; }
-input::placeholder { color: #788391; font-size: 15px; opacity: 1; }
-input:hover { border-color: #9caabe; }
-input:focus { border-color: #4275c6; }
-input[aria-invalid="true"] { border-color: #b33b35; }
-.field-hint, .field-error { margin: 8px 0 0; font-size: 12px; line-height: 1.5; }
-.field-hint { color: #697482; }
-.field-error { color: #ac302b; }
 .discount-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: -2px 0 24px; }
 .discount-presets button { border: 1px solid #dbe3dd; border-radius: 10px; background: #fafcfb; color: #356b53; font-size: 14px; font-weight: 600; }
 .discount-presets button:hover { background: #edf6f0; }
@@ -42,14 +32,6 @@ input[aria-invalid="true"] { border-color: #b33b35; }
 .calculator-keys .calculator-operation[aria-pressed="true"] { border-color: #285ac2; background: #dce7fc; }
 .calculator-keys .calculator-equals { border-color: #285ac2; background: #285ac2; color: white; }
 .calculator-keys .calculator-equals:hover { background: #214fae; }
-.notes-field { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.notes-input { display: block; width: 100%; height: 300px; min-height: 240px; flex: 1; padding: 14px 16px; border: 1px solid #d9cfba; border-radius: 10px; background: #fffdf7; color: #1d2b3e; font-size: 16px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; resize: vertical; }
-.notes-input::placeholder { color: #788391; opacity: 1; }
-.notes-input:hover { border-color: #ad9d7d; }
-.notes-input:focus { border-color: #4275c6; }
-.notes-status { margin: 12px 0 0; }
-.notes-status[data-state="saved"] { color: #277052; }
-.notes-status[data-state="error"] { color: #ac302b; }
 
 body.calendar-open { overflow: hidden; }
 .quiet-button { padding: 10px 12px; border: 1px solid #dce3ee; border-radius: 10px; background: #fff; color: #49617f; font-size: 13px; line-height: 1.5; }
@@ -72,23 +54,9 @@ body.calendar-open { overflow: hidden; }
 #calendar-add { flex-shrink: 0; }
 .entry-actions .quiet-button { padding: 8px 11px; font-size: 12px; }
 .delete-entry { color: #a33a34; }
-.entry-form { padding-top: 4px; }
-.entry-form-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 16px; }
-.entry-form-heading h4 { margin: 0; font-size: 16px; }
-.entry-form .field { margin-bottom: 18px; }
-.entry-form input, .entry-form select, .entry-form textarea { width: 100%; padding: 12px; border: 1px solid #cbd3de; border-radius: 10px; background: #fff; color: #1d2b3e; font-size: 16px; }
-.entry-form input, .entry-form select { height: 50px; }
-.entry-form textarea { display: block; min-height: 112px; resize: vertical; line-height: 1.6; }
-.entry-form [aria-invalid="true"] { border-color: #b33b35; }
-.entry-date-fields { display: grid; grid-template-columns: minmax(0, 1fr); }
-.optional-label { display: inline; margin-left: 3px; color: #697482; font-size: 10px; font-weight: 400; }
 .entry-save { width: 100%; }
 
 @media (max-width: 759px) {
   #calendar-close { padding: 8px 10px; font-size: 12px; }
   #calendar-close span { margin-left: 4px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  input { transition: none; }
 }
