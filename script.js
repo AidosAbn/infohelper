@@ -1018,10 +1018,129 @@
     refreshMiniCalendar();
   }
 
+  function initStocks() {
+    const company = byId("stocks-company");
+    const refresh = byId("stocks-refresh");
+    const chart = byId("stocks-chart");
+    const status = byId("stocks-status");
+    const instruments = new Map([
+      ["nasdaq-aapl", { id: "6408", path: "apple-computer-inc", currency: "USD" }],
+      ["nasdaq-msft", { id: "252", path: "microsoft-corp", currency: "USD" }],
+      ["kase-hsbk", { id: "993133", path: "halyk-bank-ao", currency: "KZT" }],
+      ["kase-kzap", { id: "1170107", path: "nak-kazatomprom-ao", currency: "KZT" }],
+      ["szse-002594", { id: "944073", path: "byd-a", currency: "CNY" }],
+      ["szse-300750", { id: "1088093", path: "amperex-tech-a", currency: "CNY" }],
+      ["hkex-0700", { id: "102047", path: "tencent-holdings-hk", currency: "HKD" }],
+      ["hkex-9988", { id: "1155537", path: "alibaba-group-holding-hk", currency: "HKD" }],
+    ]);
+    let activeFrame = null;
+    let timer;
+    let resizeTimer;
+    let frameWidth = 0;
+
+    function render() {
+      clearTimeout(timer);
+      clearTimeout(resizeTimer);
+      activeFrame = null;
+      chart.replaceChildren();
+      chart.hidden = true;
+      refresh.disabled = true;
+      const option = company.selectedOptions[0];
+      const instrument = instruments.get(company.value);
+      byId("stocks-empty").hidden = false;
+      byId("stocks-source").hidden = !instrument;
+      if (!instrument) {
+        byId("stocks-source-link").removeAttribute("href");
+        byId("stocks-empty-title").textContent = "Выберите компанию";
+        byId("stocks-empty-description").textContent = "График Investing.com откроется здесь";
+        status.textContent = "Выберите компанию для просмотра графика.";
+        return;
+      }
+      const description = `${option.textContent} · ${instrument.currency}`;
+      byId("stocks-source-link").href = `https://ru.investing.com/equities/${instrument.path}-chart`;
+      if (!navigator.onLine) {
+        byId("stocks-empty-title").textContent = "Нет подключения к интернету";
+        byId("stocks-empty-description").textContent = "Подключитесь к сети и нажмите «Обновить».";
+        status.textContent = `${description}. График недоступен без сети.`;
+        return;
+      }
+      // Виджету нужна ширина в пикселях: процент оставляет у него стандартную ширину.
+      chart.hidden = false;
+      frameWidth = Math.max(1, Math.floor(chart.clientWidth));
+      const url = new URL("https://ssltvc.investing.com/");
+      url.search = new URLSearchParams({
+        pair_ID: instrument.id,
+        height: "480",
+        width: String(frameWidth),
+        interval: "86400",
+        plotStyle: "line",
+        domain_ID: "7",
+        lang_ID: "7",
+        timezone_ID: "8",
+      }).toString();
+      const frame = document.createElement("iframe");
+      frame.title = `График ${description}. Период выбирается внутри графика.`;
+      // Дополнительная высота оставляет место для подписи поставщика под графиком.
+      frame.className = "block h-[512px] w-full min-w-0 border-0 bg-surface";
+      frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
+      frame.setAttribute("referrerpolicy", "no-referrer");
+      frame.setAttribute("aria-describedby", "stocks-help");
+      frame.addEventListener("load", () => {
+        if (activeFrame !== frame) return;
+        clearTimeout(timer);
+        refresh.disabled = false;
+        // load срабатывает и для HTTP-ошибки: наличие котировок внутри чужого iframe не проверяем.
+        status.textContent = `${description}. Если график не появился, откройте Investing.com по ссылке ниже.`;
+      });
+      frame.addEventListener("error", () => {
+        if (activeFrame !== frame) return;
+        clearTimeout(timer);
+        refresh.disabled = false;
+        status.textContent = `${description}. Не удалось открыть график. Повторите загрузку или откройте источник.`;
+      });
+      activeFrame = frame;
+      frame.src = url.href;
+      byId("stocks-empty").hidden = true;
+      chart.hidden = false;
+      status.textContent = `${description}. Открываем график…`;
+      chart.replaceChildren(frame);
+      timer = setTimeout(() => {
+        if (activeFrame !== frame) return;
+        refresh.disabled = false;
+        status.textContent = `${description}. Загрузка занимает больше обычного. Можно повторить или открыть источник.`;
+      }, 10000);
+    }
+
+    company.addEventListener("change", render);
+    refresh.addEventListener("click", render);
+    const resizeChart = () => {
+      clearTimeout(resizeTimer);
+      const width = Math.floor(chart.clientWidth);
+      if (!activeFrame || !width || width === frameWidth) return;
+      resizeTimer = setTimeout(() => {
+        if (activeFrame && Math.floor(chart.clientWidth) !== frameWidth) render();
+      }, 250);
+    };
+    if (typeof ResizeObserver === "function") {
+      new ResizeObserver(resizeChart).observe(chart);
+    } else {
+      window.addEventListener("resize", resizeChart);
+    }
+    window.addEventListener("offline", render);
+    window.addEventListener("online", () => {
+      if (instruments.has(company.value)) {
+        refresh.disabled = false;
+        status.textContent = "Подключение восстановлено. Нажмите «Обновить», чтобы открыть график.";
+      }
+    });
+    render();
+  }
+
   renderConverter();
   renderDiscount();
   initCalculator();
   initNotes();
   initCalendar();
+  initStocks();
   initWeather();
 })();

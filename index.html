@@ -327,6 +327,53 @@
         </section>
       </div>
 
+      <section class="stocks-panel mt-8 min-w-0 rounded-xl border border-solid border-outline-variant bg-surface p-6 max-[799px]:rounded-lg max-[799px]:p-4" aria-labelledby="stocks-heading">
+        <div class="flex items-center justify-between gap-4">
+          <h2 id="stocks-heading" class="m-0 text-headline-small text-primary">Акции</h2>
+          <button id="stocks-refresh" class="min-h-11 min-w-11 cursor-pointer rounded-md border border-solid border-outline-variant bg-surface px-4 py-2 font-sans text-label-button text-primary enabled:hover:bg-primary-container focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary disabled:cursor-default disabled:bg-surface-container-high disabled:text-on-surface-variant" type="button" disabled>Обновить</button>
+        </div>
+
+        <div class="mt-6 min-w-0">
+          <div class="min-w-0">
+            <label for="stocks-company" class="mb-2 block text-label-medium font-semibold text-on-surface">Компания</label>
+            <select id="stocks-company" class="block min-h-11 w-full min-w-0 rounded-md border border-solid border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary" aria-describedby="stocks-status">
+              <option value="">Выберите компанию</option>
+              <optgroup label="США">
+                <option value="nasdaq-aapl" data-market="США">Apple · AAPL · NASDAQ</option>
+                <option value="nasdaq-msft" data-market="США">Microsoft · MSFT · NASDAQ</option>
+              </optgroup>
+              <optgroup label="Казахстан">
+                <option value="kase-hsbk" data-market="Казахстан">Halyk Bank · HSBK · KASE</option>
+                <option value="kase-kzap" data-market="Казахстан">Казатомпром · KZAP · KASE</option>
+              </optgroup>
+              <optgroup label="Китай — материковые биржи">
+                <option value="szse-002594" data-market="Китай, Шэньчжэнь">BYD · 002594 · SZSE</option>
+                <option value="szse-300750" data-market="Китай, Шэньчжэнь">CATL · 300750 · SZSE</option>
+              </optgroup>
+              <optgroup label="Китай — Гонконг">
+                <option value="hkex-0700" data-market="Китай, Гонконг">Tencent · 0700 · HKEX</option>
+                <option value="hkex-9988" data-market="Китай, Гонконг">Alibaba · 9988 · HKEX</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
+        <p id="stocks-status" class="mt-4 mb-0 text-body-medium text-on-surface-variant [overflow-wrap:anywhere]" role="status" aria-atomic="true">Выберите компанию для просмотра графика.</p>
+        <p id="stocks-help" class="mt-2 mb-0 text-body-medium text-on-surface-variant">Месяц и год выбираются кнопками «1М» и «1Г» внизу графика. Для котировок нужен интернет.</p>
+        <div id="stocks-empty" class="mt-4 flex min-h-64 min-w-0 flex-col items-center justify-center gap-4 rounded-lg border border-dashed border-outline-variant bg-surface-container p-6 text-center min-[800px]:min-h-80">
+          <svg class="size-12 shrink-0 text-primary" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+            <path d="M8 8v32h32M16 16h24M16 24h24M16 32h24" />
+          </svg>
+          <h3 id="stocks-empty-title" class="m-0 text-title-section text-on-surface">Выберите компанию</h3>
+          <p id="stocks-empty-description" class="m-0 text-body-medium text-on-surface-variant">График Investing.com откроется здесь</p>
+        </div>
+        <div id="stocks-chart" class="mt-4 min-w-0 overflow-hidden rounded-lg border border-solid border-outline-variant bg-surface" hidden></div>
+        <div id="stocks-source" class="mt-2 w-full text-label-compact text-on-surface-variant [overflow-wrap:anywhere]" hidden>
+          <p class="m-0">Технические графики предоставлены <a id="stocks-source-link" class="inline-flex min-h-11 items-center rounded-sm text-primary underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary" target="_blank" rel="noopener noreferrer">Investing.com Россия</a> &amp; <a class="inline-flex min-h-11 items-center rounded-sm text-primary underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary" href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView</a>.</p>
+          <p class="mt-2 mb-0">Если график пустой или сервис показывает ошибку, откройте его по ссылке выше. Котировки могут поступать с задержкой; без сети график недоступен.</p>
+        </div>
+      </section>
+
       <footer class="page-footer mt-8 flex items-baseline justify-center gap-2 text-body-small text-on-surface-variant max-[799px]:mt-6 max-[799px]:justify-start max-[799px]:text-label-compact"><span class="text-primary" aria-hidden="true">✓</span> Расчёты и заметки работают без интернета. Для свежей погоды нужна сеть.</footer>
     </main>
 
