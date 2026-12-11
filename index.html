@@ -374,6 +374,30 @@
         </div>
       </section>
 
+      <section class="mt-8 min-w-0 rounded-xl border border-solid border-outline-variant bg-surface p-6 max-[799px]:rounded-lg max-[799px]:p-4" aria-labelledby="feedback-heading">
+        <h2 id="feedback-heading" class="m-0 mb-4 text-headline-small text-primary">Обратная связь</h2>
+        <form id="feedback-form" class="grid gap-4 min-[800px]:grid-cols-2" novalidate autocomplete="off">
+          <div class="col-span-full min-w-0">
+            <label for="feedback-name" class="mb-2 block text-label-medium font-semibold text-on-surface">Имя</label>
+            <input id="feedback-name" type="text" class="block min-h-11 w-full min-w-11 rounded-md border border-solid border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary">
+          </div>
+          <div class="min-w-0">
+            <label for="feedback-email" class="mb-2 block text-label-medium font-semibold text-on-surface">E-mail</label>
+            <input id="feedback-email" type="email" class="block min-h-11 w-full min-w-11 rounded-md border border-solid border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary">
+          </div>
+          <div class="min-w-0">
+            <label for="feedback-phone" class="mb-2 block text-label-medium font-semibold text-on-surface">Номер телефона</label>
+            <input id="feedback-phone" type="text" inputmode="numeric" class="block min-h-11 w-full min-w-11 rounded-md border border-solid border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary">
+          </div>
+          <div class="col-span-full min-w-0">
+            <label for="feedback-message" class="mb-2 block text-label-medium font-semibold text-on-surface">Сообщение</label>
+            <textarea id="feedback-message" rows="4" class="block min-h-28 w-full min-w-11 resize-y rounded-md border border-solid border-outline bg-surface p-4 font-sans text-body text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary"></textarea>
+          </div>
+          <button type="submit" class="col-span-full min-h-11 min-w-11 cursor-pointer rounded-md border border-solid border-primary bg-primary px-4 py-2 font-sans text-label-button text-on-primary hover:bg-on-primary-container active:bg-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-[800px]:justify-self-start">Отправить</button>
+        </form>
+        <p id="feedback-status" class="mt-4 mb-0 text-body text-primary empty:mt-0" role="status"></p>
+      </section>
+
       <footer class="page-footer mt-8 flex items-baseline justify-center gap-2 text-body-small text-on-surface-variant max-[799px]:mt-6 max-[799px]:justify-start max-[799px]:text-label-compact"><span class="text-primary" aria-hidden="true">✓</span> Расчёты и заметки работают без интернета. Для свежей погоды нужна сеть.</footer>
     </main>
 

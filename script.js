@@ -1136,6 +1136,22 @@
     render();
   }
 
+  const feedbackForm = byId("feedback-form");
+  const feedbackPhone = byId("feedback-phone");
+  feedbackPhone.addEventListener("input", () => {
+    const value = feedbackPhone.value;
+    const digits = value.replace(/\D/g, "");
+    if (digits === value) return;
+    const caret = value.slice(0, feedbackPhone.selectionStart).replace(/\D/g, "").length;
+    feedbackPhone.value = digits;
+    feedbackPhone.setSelectionRange(caret, caret);
+  });
+  feedbackForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    feedbackForm.reset();
+    byId("feedback-status").textContent = "Спасибо, сообщение получено";
+  });
+
   renderConverter();
   renderDiscount();
   initCalculator();
