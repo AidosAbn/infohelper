@@ -389,7 +389,8 @@
           </div>
           <div class="min-w-0">
             <label for="feedback-phone" class="mb-2 block text-label-medium font-semibold text-on-surface">Номер телефона</label>
-            <input id="feedback-phone" type="text" inputmode="numeric" class="block min-h-11 w-full min-w-11 rounded-md border border-solid border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary">
+            <input id="feedback-phone" type="tel" inputmode="numeric" placeholder="+7 (xxx) xxx xx xx" aria-describedby="feedback-phone-error" class="block min-h-11 w-full min-w-11 rounded-md border border-solid border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant placeholder:opacity-100 hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary aria-invalid:border-error aria-invalid:hover:border-error aria-invalid:focus:border-error aria-invalid:focus-visible:outline-error">
+            <p id="feedback-phone-error" class="field-error mt-2 mb-0 text-body-small text-error [overflow-wrap:anywhere]" hidden></p>
           </div>
           <div class="col-span-full min-w-0">
             <label for="feedback-message" class="mb-2 block text-label-medium font-semibold text-on-surface">Сообщение</label>

@@ -1334,6 +1334,65 @@
     return "";
   }
 
+  // Расставляет скобки и пробелы по мере ввода цифр телефона.
+  function formatFeedbackPhone(digits) {
+    if (digits === "") return "";
+    const country = `+${digits[0]}`;
+    if (digits.length === 1) return country;
+    const area = `(${digits.slice(1, 4)}`;
+    if (digits.length <= 4) return `${country} ${area}`;
+    return [country, `${area})`, digits.slice(4, 7), digits.slice(7, 9), digits.slice(9, 11)]
+      .filter(Boolean)
+      .join(" ");
+  }
+
+  // Обновляет маску и сохраняет цифры справа от курсора при правке номера.
+  function updateFeedbackPhoneInput(input) {
+    const { value, selectionStart } = input;
+    const digitsAfterCaret = value.slice(selectionStart).replace(/\D/g, "").slice(0, 11);
+    const digitsBeforeCaret = value.slice(0, selectionStart).replace(/\D/g, "")
+      .slice(0, 11 - digitsAfterCaret.length);
+    const formatted = formatFeedbackPhone(digitsBeforeCaret + digitsAfterCaret);
+    if (formatted !== value) {
+      input.value = formatted;
+      const caret = formatFeedbackPhone(digitsBeforeCaret).length;
+      input.setSelectionRange(caret, caret);
+    }
+  }
+
+  // При Backspace или Delete удаляет соседнюю цифру вместе с разделителем маски.
+  function deleteFeedbackPhoneDigit(event) {
+    const input = event.currentTarget;
+    const { value, selectionStart, selectionEnd } = input;
+    if (selectionStart !== selectionEnd || !event.cancelable) return;
+
+    let start = selectionStart;
+    let end = selectionStart;
+    if (event.inputType === "deleteContentBackward") {
+      const digit = value.slice(0, start).search(/\d\D+$/);
+      if (digit !== -1) start = digit;
+    } else if (event.inputType === "deleteContentForward") {
+      const next = value.slice(end);
+      if (/^\D+\d/.test(next)) end += next.search(/\d/) + 1;
+    }
+    if (start !== end) {
+      event.preventDefault();
+      input.setRangeText("", start, end, "start");
+      updateFeedbackPhoneInput(input);
+    }
+  }
+
+  // Проверяет первую цифру и полноту необязательного номера телефона.
+  function getFeedbackPhoneError(value) {
+    const phone = value.trim();
+    if (phone === "") return "";
+    if (!phone.startsWith("+7")) return "Введите 7 первой цифрой номера.";
+    if (!/^\+7 \(\d{3}\) \d{3} \d{2} \d{2}$/.test(phone)) {
+      return "Введите 11 цифр номера телефона.";
+    }
+    return "";
+  }
+
   // Настраивает локальную проверку формы обратной связи.
   function initFeedback() {
     const form = byId("feedback-form");
@@ -1341,18 +1400,16 @@
     const emailInput = byId("feedback-email");
     const phoneInput = byId("feedback-phone");
     const status = byId("feedback-status");
-    const nameErrorId = "feedback-name-error";
     const emailErrorId = "feedback-email-error";
+    const fields = [
+      [nameInput, "feedback-name-error", getFeedbackNameError],
+      [emailInput, emailErrorId, getFeedbackEmailError],
+      [phoneInput, "feedback-phone-error", getFeedbackPhoneError],
+    ];
 
-    // Оставляет в номере только цифры и восстанавливает позицию курсора.
-    phoneInput.addEventListener("input", () => {
-      const value = phoneInput.value;
-      const digits = value.replace(/\D/g, "");
-      if (digits === value) return;
-      const caret = value.slice(0, phoneInput.selectionStart).replace(/\D/g, "").length;
-      phoneInput.value = digits;
-      phoneInput.setSelectionRange(caret, caret);
-    });
+    phoneInput.addEventListener("beforeinput", deleteFeedbackPhoneDigit);
+    // Форматирует номер после ввода, вставки или удаления.
+    phoneInput.addEventListener("input", () => { updateFeedbackPhoneInput(phoneInput); });
 
     // Убирает сообщение, когда формат e-mail исправлен или поле очищено.
     emailInput.addEventListener("input", () => {
@@ -1364,13 +1421,14 @@
     // Проверяет поля и показывает ошибку или подтверждение отправки.
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      const nameError = getFeedbackNameError(nameInput.value);
-      const emailError = getFeedbackEmailError(emailInput.value);
-      showFieldError(nameInput, nameErrorId, nameError, true);
-      showFieldError(emailInput, emailErrorId, emailError, true);
-      if (nameError || emailError) {
+      let firstInvalidInput = null;
+      for (const [input, errorId, getError] of fields) {
+        const error = getError(input.value);
+        showFieldError(input, errorId, error, true);
+        if (error && firstInvalidInput === null) firstInvalidInput = input;
+      }
+      if (firstInvalidInput !== null) {
         status.textContent = "";
-        const firstInvalidInput = nameError ? nameInput : emailInput;
         firstInvalidInput.focus({ preventScroll: true });
         firstInvalidInput.parentElement.scrollIntoView({ block: "nearest" });
       } else {
