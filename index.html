@@ -379,7 +379,8 @@
         <form id="feedback-form" class="grid gap-4 min-[800px]:grid-cols-2" novalidate autocomplete="off">
           <div class="col-span-full min-w-0">
             <label for="feedback-name" class="mb-2 block text-label-medium font-semibold text-on-surface">Имя</label>
-            <input id="feedback-name" type="text" class="block min-h-11 w-full min-w-11 rounded-md border border-solid border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary">
+            <input id="feedback-name" type="text" aria-describedby="feedback-name-error" required class="block min-h-11 w-full min-w-11 rounded-md border border-solid border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary aria-invalid:border-error aria-invalid:hover:border-error aria-invalid:focus:border-error aria-invalid:focus-visible:outline-error">
+            <p id="feedback-name-error" class="field-error mt-2 mb-0 text-body-small text-error [overflow-wrap:anywhere]" hidden></p>
           </div>
           <div class="min-w-0">
             <label for="feedback-email" class="mb-2 block text-label-medium font-semibold text-on-surface">E-mail</label>

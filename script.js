@@ -1283,12 +1283,29 @@
     render();
   }
 
+  // Проверяет обязательное имя, его длину и допустимые символы.
+  function getFeedbackNameError(value) {
+    const name = value.trim();
+    if (name === "") {
+      return "Введите имя и фамилию.";
+    }
+    if ([...name].length > 100) {
+      return "Имя и фамилия должны быть не длиннее 100 символов.";
+    }
+    if (!/^\p{L}+(?:-\p{L}+)*(?: \p{L}+(?:-\p{L}+)*)+$/u.test(name)) {
+      return "Введите имя и фамилию буквами через пробел. Дефис допустим между буквами.";
+    }
+    return "";
+  }
+
   // Настраивает локальную проверку формы обратной связи.
   function initFeedback() {
     const form = byId("feedback-form");
+    const nameInput = byId("feedback-name");
     const emailInput = byId("feedback-email");
     const phoneInput = byId("feedback-phone");
     const status = byId("feedback-status");
+    const nameErrorId = "feedback-name-error";
     const emailErrorId = "feedback-email-error";
 
     // Оставляет в номере только цифры и восстанавливает позицию курсора.
@@ -1308,16 +1325,22 @@
       }
     });
 
-    // Проверяет e-mail и показывает подтверждение при успешной отправке формы.
+    // Проверяет поля и показывает ошибку или подтверждение отправки.
     form.addEventListener("submit", (event) => {
       event.preventDefault();
+      const nameError = getFeedbackNameError(nameInput.value);
       const email = emailInput.value.trim();
-      if (email && emailInput.validity.typeMismatch) {
+      const emailError = email && emailInput.validity.typeMismatch
+        ? "Введите e-mail в правильном формате."
+        : "";
+      showFieldError(nameInput, nameErrorId, nameError, true);
+      showFieldError(emailInput, emailErrorId, emailError, true);
+      if (nameError || emailError) {
         status.textContent = "";
-        showFieldError(emailInput, emailErrorId, "Введите e-mail в правильном формате.", true);
-        emailInput.focus();
+        const firstInvalidInput = nameError ? nameInput : emailInput;
+        firstInvalidInput.focus({ preventScroll: true });
+        firstInvalidInput.parentElement.scrollIntoView({ block: "nearest" });
       } else {
-        showFieldError(emailInput, emailErrorId, "", false);
         form.reset();
         status.textContent = "Спасибо, сообщение получено";
       }
