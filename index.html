@@ -394,7 +394,8 @@
           </div>
           <div class="col-span-full min-w-0">
             <label for="feedback-message" class="mb-2 block text-label-medium font-semibold text-on-surface">Сообщение</label>
-            <textarea id="feedback-message" rows="4" class="block min-h-28 w-full min-w-11 resize-y rounded-md border border-solid border-outline bg-surface p-4 font-sans text-body text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary"></textarea>
+            <textarea id="feedback-message" rows="4" aria-describedby="feedback-message-error" class="block min-h-28 w-full min-w-11 resize-y rounded-md border border-solid border-outline bg-surface p-4 font-sans text-body text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary aria-invalid:border-error aria-invalid:hover:border-error aria-invalid:focus:border-error aria-invalid:focus-visible:outline-error"></textarea>
+            <p id="feedback-message-error" class="field-error mt-2 mb-0 text-body-small text-error [overflow-wrap:anywhere]" hidden></p>
           </div>
           <button type="submit" class="col-span-full min-h-11 min-w-11 cursor-pointer rounded-md border border-solid border-primary bg-primary px-4 py-2 font-sans text-label-button text-on-primary hover:bg-on-primary-container active:bg-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-[800px]:justify-self-start">Отправить</button>
         </form>

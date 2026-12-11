@@ -1393,18 +1393,28 @@
     return "";
   }
 
+  // Проверяет длину сообщения с учётом пробелов и переносов строк.
+  function getFeedbackMessageError(value) {
+    if ([...value].length > 300) {
+      return "Введите не более 300 символов.";
+    }
+    return "";
+  }
+
   // Настраивает локальную проверку формы обратной связи.
   function initFeedback() {
     const form = byId("feedback-form");
     const nameInput = byId("feedback-name");
     const emailInput = byId("feedback-email");
     const phoneInput = byId("feedback-phone");
+    const messageInput = byId("feedback-message");
     const status = byId("feedback-status");
     const emailErrorId = "feedback-email-error";
     const fields = [
       [nameInput, "feedback-name-error", getFeedbackNameError],
       [emailInput, emailErrorId, getFeedbackEmailError],
       [phoneInput, "feedback-phone-error", getFeedbackPhoneError],
+      [messageInput, "feedback-message-error", getFeedbackMessageError],
     ];
 
     phoneInput.addEventListener("beforeinput", deleteFeedbackPhoneDigit);
