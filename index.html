@@ -383,7 +383,8 @@
           </div>
           <div class="min-w-0">
             <label for="feedback-email" class="mb-2 block text-label-medium font-semibold text-on-surface">E-mail</label>
-            <input id="feedback-email" type="email" class="block min-h-11 w-full min-w-11 rounded-md border border-solid border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary">
+            <input id="feedback-email" type="email" aria-describedby="feedback-email-error" class="block min-h-11 w-full min-w-11 rounded-md border border-solid border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary">
+            <p id="feedback-email-error" class="field-error mt-2 mb-0 text-body-small text-error [overflow-wrap:anywhere]" hidden></p>
           </div>
           <div class="min-w-0">
             <label for="feedback-phone" class="mb-2 block text-label-medium font-semibold text-on-surface">Номер телефона</label>

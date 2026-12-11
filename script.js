@@ -1,9 +1,11 @@
 "use strict";
 
+// Запускает виджеты страницы в общей локальной области видимости.
 (() => {
   const MAX_MONEY = BigInt(Number.MAX_SAFE_INTEGER);
   const CONVERTER_KEY = "infohelper.converter.v1";
   const DISCOUNT_KEY = "infohelper.discount.v1";
+  // Находит элемент страницы по его идентификатору.
   const byId = (id) => document.getElementById(id);
   const rateInput = byId("exchange-rate");
   const amountInput = byId("currency-amount");
@@ -16,31 +18,36 @@
   let direction = "usd-kzt";
   let storageAvailable = true;
 
-  // Десятичные числа храним как точные дроби: деньги округляются только в конце.
+  // Проверяет число из поля и возвращает его в виде точной десятичной дроби.
   function parseDecimal(raw, { decimals, allowZero = false } = {}) {
-    if (typeof raw !== "string" || raw.length > 48) {
+    if (typeof raw !== "string") {
       return { error: "Слишком длинное число." };
     }
     const text = raw.trim().replace(/[\u00a0\u202f]/g, " ");
+    if (raw.length > 48) return { error: "Слишком длинное число." };
     if (!text) return { error: "Заполните это поле." };
-    if (!/^(?:\d+|\d{1,3}(?: \d{3})+)(?:[.,]\d+)?$/.test(text)) {
+    const normalized = text.replace(/ /g, "").replace(",", ".");
+    const number = Number(normalized);
+    if (Number.isNaN(number) || !/^(?:\d+|\d{1,3}(?: \d{3})+)(?:[.,]\d+)?$/.test(text)) {
       return { error: "Введите число, например 10 000." };
     }
-    const [whole, fraction = ""] = text.replace(/ /g, "").split(/[.,]/);
+    const [whole, fraction = ""] = normalized.split(".");
     if (decimals !== undefined && fraction.length > decimals) {
       return { error: decimals === 0 ? "Введите целую сумму в тенге." : "Укажите не больше двух знаков после запятой." };
     }
     const units = BigInt(whole + fraction);
     const scale = 10n ** BigInt(fraction.length);
-    if (!allowZero && units === 0n) return { error: "Введите число больше нуля." };
+    if (!allowZero && number === 0) return { error: "Введите число больше нуля." };
     if (units > MAX_MONEY * scale) return { error: "Слишком большое число. Уменьшите значение." };
     return { units, scale };
   }
 
+  // Округляет неотрицательную дробь до целого, половину вверх.
   function roundFraction(numerator, denominator) {
     return (2n * numerator + denominator) / (2n * denominator);
   }
 
+  // Проверяет курс и сумму и рассчитывает результат конвертации.
   function readConverter(rateText, amountText, selectedDirection) {
     const rate = parseDecimal(rateText);
     const amount = parseDecimal(amountText, { decimals: selectedDirection === "usd-kzt" ? 2 : 0 });
@@ -58,6 +65,7 @@
     return { errors, converted };
   }
 
+  // Проверяет цену и процент и рассчитывает скидку и итоговую цену.
   function readDiscount(priceText, percentText) {
     const price = parseDecimal(priceText, { decimals: 0 });
     const percent = parseDecimal(percentText, { allowZero: true });
@@ -70,18 +78,22 @@
     return { errors, discount, total: price.units - discount };
   }
 
+  // Разделяет разряды числа пробелами.
   function groupDigits(value) {
     return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   }
 
+  // Форматирует целую сумму в тенге для вывода.
   function formatTenge(value) {
     return `${groupDigits(value)} ₸`;
   }
 
+  // Форматирует сумму в долларах и центах для вывода.
   function formatDollars(cents) {
     return `${groupDigits(cents / 100n)},${(cents % 100n).toString().padStart(2, "0")} $`;
   }
 
+  // Показывает предупреждение о недоступном локальном хранилище.
   function warnAboutStorage() {
     storageAvailable = false;
     byId("storage-warning").hidden = false;
@@ -89,6 +101,7 @@
     byId("calculator-storage-warning").hidden = false;
   }
 
+  // Читает сохранённые данные из локального хранилища.
   function load(key) {
     let saved;
     try {
@@ -104,6 +117,7 @@
     }
   }
 
+  // Записывает изменившиеся данные в локальное хранилище.
   function save(key, value) {
     if (!storageAvailable) return;
     const serialized = JSON.stringify(value);
@@ -116,6 +130,7 @@
     }
   }
 
+  // Показывает или скрывает сообщение об ошибке под полем.
   function showFieldError(input, errorId, error, wasTouched) {
     const message = wasTouched ? error : "";
     const element = byId(errorId);
@@ -124,6 +139,7 @@
     input.setAttribute("aria-invalid", message ? "true" : "false");
   }
 
+  // Обновляет конвертер и сохраняет корректный расчёт.
   function renderConverter() {
     const inTenge = direction === "usd-kzt";
     const state = readConverter(rateInput.value, amountInput.value, direction);
@@ -143,8 +159,10 @@
       ? (inTenge ? formatTenge(state.converted) : formatDollars(state.converted))
       : "";
     if (valid) save(CONVERTER_KEY, { rate: rateInput.value.trim(), amount: amountInput.value.trim(), direction });
+    return state.errors;
   }
 
+  // Обновляет блок скидки и сохраняет корректный расчёт.
   function renderDiscount() {
     const state = readDiscount(priceInput.value, percentInput.value);
     const valid = state.total !== undefined;
@@ -160,6 +178,7 @@
     byId("final-price").textContent = valid ? formatTenge(state.total) : "";
     byId("discount-value").textContent = valid ? formatTenge(state.discount) : "";
     if (valid) save(DISCOUNT_KEY, { price: priceInput.value.trim(), percent: percentInput.value.trim() });
+    return state.errors;
   }
 
   const savedConverter = load(CONVERTER_KEY);
@@ -183,22 +202,25 @@
     [priceInput, "price", renderDiscount],
     [percentInput, "percent", renderDiscount],
   ]) {
+    // Проверяет, что строка состоит из допустимых символов числового поля.
     const hasOnlyNumberCharacters = (text) => /^[0-9., \u00a0\u202f]*$/.test(text);
     let acceptedValue = input.value;
     let selectionStart = input.selectionStart;
     let selectionEnd = input.selectionEnd;
 
+    // Запоминает позицию курсора и блокирует ввод посторонних символов.
     input.addEventListener("beforeinput", (event) => {
       selectionStart = input.selectionStart;
       selectionEnd = input.selectionEnd;
       if (event.data !== null && !hasOnlyNumberCharacters(event.data)) event.preventDefault();
     });
+    // Блокирует вставку текста с посторонними символами.
     input.addEventListener("paste", (event) => {
       const text = event.clipboardData?.getData("text");
       if (text !== undefined && !hasOnlyNumberCharacters(text)) event.preventDefault();
     });
+    // Проверяет изменившееся поле и обновляет расчёт.
     input.addEventListener("input", () => {
-      // Запасная проверка для автозаполнения, перетаскивания и ввода, который нельзя отменить.
       if (!hasOnlyNumberCharacters(input.value)) {
         input.value = acceptedValue;
         input.setSelectionRange(selectionStart, selectionEnd);
@@ -208,15 +230,17 @@
       touched[field] = true;
       render();
     });
+    // Показывает результат проверки после выхода из поля.
     input.addEventListener("blur", () => {
       touched[field] = true;
       render();
     });
-    // Кнопки готовых процентов тоже меняют значение поля.
+    // Запоминает значение поля, включая процент, выбранный кнопкой.
     input.addEventListener("focus", () => { acceptedValue = input.value; });
   }
 
   for (const button of directionButtons) {
+    // Переключает направление конвертации.
     button.addEventListener("click", () => {
       direction = button.dataset.direction;
       touched.amount = Boolean(amountInput.value) || touched.amount;
@@ -224,23 +248,34 @@
     });
   }
   for (const button of presetButtons) {
+    // Подставляет выбранный процент скидки.
     button.addEventListener("click", () => {
       percentInput.value = button.dataset.discount;
       touched.percent = true;
       renderDiscount();
     });
   }
-  for (const [formId, fields, render] of [
-    ["converter-form", ["rate", "amount"], renderConverter],
-    ["discount-form", ["price", "percent"], renderDiscount],
+  for (const [formId, firstField, secondField, render] of [
+    ["converter-form", ["rate", rateInput], ["amount", amountInput], renderConverter],
+    ["discount-form", ["price", priceInput], ["percent", percentInput], renderDiscount],
   ]) {
+    // Проверяет всю форму и ставит курсор в первое поле с ошибкой.
     byId(formId).addEventListener("submit", (event) => {
       event.preventDefault();
-      fields.forEach((field) => { touched[field] = true; });
-      render();
+      const [firstFieldName, firstInput] = firstField;
+      const [secondFieldName, secondInput] = secondField;
+      touched[firstFieldName] = true;
+      touched[secondFieldName] = true;
+      const errors = render();
+      if (errors[firstFieldName]) {
+        firstInput.focus();
+      } else if (errors[secondFieldName]) {
+        secondInput.focus();
+      }
     });
   }
 
+  // Настраивает обновление и показ прогноза погоды для Алматы.
   function initWeather() {
     const KEY = "infohelper.weather.v1";
     const ZONE = "Asia/Almaty";
@@ -261,18 +296,23 @@
     const dayLabel = new Intl.DateTimeFormat("ru-RU", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
     const updatedLabel = new Intl.DateTimeFormat("ru-RU", { timeZone: ZONE, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
     const decimal = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
+    // Сопоставляет коды погоды с подписями и значками.
     const conditions = new Map([
       [0, ["Ясно", "☀"]], [1, ["Преимущественно ясно", "☀"]], [2, ["Переменная облачность", "☁"]], [3, ["Облачно", "☁"]],
-      ...[45, 48].map((code) => [code, ["Туман", "≋"]]),
-      ...[51, 53, 55].map((code) => [code, ["Морось", "☂"]]),
-      ...[56, 57].map((code) => [code, ["Ледяная морось", "☂"]]),
-      ...[61, 63, 65].map((code) => [code, ["Дождь", "☂"]]),
-      ...[66, 67].map((code) => [code, ["Ледяной дождь", "☂"]]),
-      ...[71, 73, 75, 77, 85, 86].map((code) => [code, ["Снег", "❄"]]),
-      ...[80, 81, 82].map((code) => [code, ["Ливень", "☂"]]),
-      ...[95, 97].map((code) => [code, ["Гроза", "ϟ"]]),
-      ...[96, 99].map((code) => [code, ["Гроза с градом", "ϟ"]]),
     ]);
+    for (const [codes, condition] of [
+      [[45, 48], ["Туман", "≋"]],
+      [[51, 53, 55], ["Морось", "☂"]],
+      [[56, 57], ["Ледяная морось", "☂"]],
+      [[61, 63, 65], ["Дождь", "☂"]],
+      [[66, 67], ["Ледяной дождь", "☂"]],
+      [[71, 73, 75, 77, 85, 86], ["Снег", "❄"]],
+      [[80, 81, 82], ["Ливень", "☂"]],
+      [[95, 97], ["Гроза", "ϟ"]],
+      [[96, 99], ["Гроза с градом", "ϟ"]],
+    ]) {
+      for (const code of codes) conditions.set(code, condition);
+    }
     let forecast = null;
     let fetchedAt = 0;
     let busy = false;
@@ -283,28 +323,35 @@
     let renderedForecast = null;
     let renderedToday = "";
 
+    // Возвращает дату по времени Алматы.
     function cityDay(time = Date.now()) {
+      // Собирает части даты по их названиям.
       const parts = Object.fromEntries(cityDate.formatToParts(time).map((part) => [part.type, part.value]));
       return `${parts.year}-${parts.month}-${parts.day}`;
     }
 
+    // Проверяет дату прогноза в формате ГГГГ-ММ-ДД.
     function validDate(value) {
       if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
       const time = Date.parse(`${value}T12:00:00Z`);
       return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
     }
 
+    // Возвращает измерение, если оно числовое и входит в допустимый диапазон.
     function numeric(value, min = -150, max = 150) {
       return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max ? value : null;
     }
 
+    // Проверяет, что код погоды является целым неотрицательным числом.
     function weatherCode(value) {
       return Number.isInteger(value) && value >= 0 ? value : null;
     }
 
+    // Проверяет ответ сервиса и преобразует его в прогноз для страницы.
     function decode(data) {
       const daily = data && data.daily;
       if (!Array.isArray(daily?.time) || daily.time.length !== 7) throw new Error("Неверный прогноз");
+      // Собирает дневной прогноз и проверяет последовательность дат.
       const days = daily.time.map((date, index) => {
         if (!validDate(date) || (index && Date.parse(date) - Date.parse(daily.time[index - 1]) !== 86400000)) {
           throw new Error("Неверные даты");
@@ -314,13 +361,16 @@
         if (min !== null && max !== null && min > max) throw new Error("Неверная температура");
         return { date, min, max, code: weatherCode(daily.weather_code?.[index]), rain: numeric(daily.precipitation_probability_max?.[index], 0, 100) };
       });
+      // Проверяет, есть ли в прогнозе хотя бы одна температура.
       if (days.every((day) => day.min === null && day.max === null)) throw new Error("Пустой прогноз");
       const current = data.current;
       const hasCurrent = typeof current?.time === "string" && /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/.test(current.time)
         && current.time.slice(0, 10) === days[0].date;
       const hourly = data.hourly;
+      // Подготавливает список почасовых значений для каждой даты.
       const hoursByDate = new Map(days.map((day) => [day.date, []]));
       if (Array.isArray(hourly?.time)) {
+        // Распределяет почасовые измерения по датам.
         hourly.time.forEach((time, index) => {
           if (typeof time !== "string" || !/T(?:[01]\d|2[0-3]):00$/.test(time)) return;
           const dayHours = hoursByDate.get(time.slice(0, 10));
@@ -330,8 +380,10 @@
           }
         });
       }
+      // Оставляет почасовые данные за дни, в которых есть все 24 часа.
       const hours = days.flatMap((day) => {
         const dayHours = hoursByDate.get(day.date);
+        // Проверяет, что часы идут подряд от полуночи.
         const complete = dayHours.length === 24 && dayHours.every((hour, index) => hour.time === `${day.date}T${String(index).padStart(2, "0")}:00`);
         return complete ? dayHours : [];
       });
@@ -347,20 +399,24 @@
       };
     }
 
+    // Форматирует температуру со знаком и единицей измерения.
     function temperature(value) {
       if (value === null) return "Нет данных";
       const rounded = Math.round(value) || 0;
       return `${rounded > 0 ? "+" : rounded < 0 ? "−" : ""}${Math.abs(rounded)} °C`;
     }
 
+    // Форматирует вероятность осадков в процентах.
     function rain(value) {
       return value === null ? "Нет данных" : `${Math.round(value)}%`;
     }
 
+    // Проверяет, что полный прогноз ещё актуален.
     function fresh() {
       return forecast && forecast.hours.length === forecast.days.length * 24 && Date.now() - fetchedAt < TTL && cityDay(fetchedAt) === cityDay() && forecast.days[0].date === cityDay();
     }
 
+    // Создаёт элемент прогноза с CSS-классами и текстом.
     function element(tag, className, text) {
       const node = document.createElement(tag);
       node.className = className;
@@ -368,15 +424,18 @@
       return node;
     }
 
+    // Показывает прогноз по часам для выбранной даты.
     function renderHours(today) {
       const list = byId("weather-hours");
       const previousScroll = list.scrollLeft;
       const intervalHour = Math.floor(Number(cityHour.format(Date.now())) / 3) * 3;
       const currentTime = `${today}T${String(intervalHour).padStart(2, "0")}:00`;
+      // Отбирает интервалы с шагом в три часа для выбранного дня.
       const hours = forecast.hours.filter((hour) => hour.time.slice(0, 10) === selectedDate && Number(hour.time.slice(11, 13)) % 3 === 0);
       const heading = byId("weather-hourly-heading");
       const title = `По часам · ${dayLabel.format(new Date(`${selectedDate}T12:00:00Z`))}`;
       if (heading.textContent !== title) heading.textContent = title;
+      // Создаёт карточку одного интервала прогноза.
       const cards = hours.map((hour) => {
         const card = element("li", "weather-hour min-w-0 flex-[0_0_106px] snap-start rounded-sm border border-solid border-outline-variant bg-surface p-3 aria-[current=time]:border-primary aria-[current=time]:bg-secondary-container", "");
         const isCurrent = hour.time === currentTime;
@@ -392,6 +451,7 @@
       list.hidden = cards.length === 0;
       byId("weather-hours-empty").hidden = cards.length > 0;
       if (cards.length && positionedHourlyDate !== selectedDate) {
+        // Находит положение текущего интервала прогноза.
         const currentIndex = hours.findIndex((hour) => hour.time === currentTime);
         const firstVisible = cards[Math.max(0, currentIndex - 1)];
         list.scrollLeft = firstVisible.offsetLeft - cards[0].offsetLeft;
@@ -401,10 +461,12 @@
       positionedHourlyDate = cards.length ? selectedDate : "";
     }
 
+    // Показывает карточки на неделю и отмечает выбранный день.
     function renderWeek(today) {
       const week = byId("weather-week");
       if (renderedForecast !== forecast || renderedToday !== today) {
         const focusedDate = document.activeElement?.dataset.weatherDate;
+        // Создаёт карточку с датой, температурой и осадками.
         week.replaceChildren(...forecast.days.map((day) => {
           const item = element("li", "min-w-0", "");
           const card = element("button", "weather-day h-full min-w-11 w-full px-[10px] py-[14px] text-left max-[799px]:grid max-[799px]:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)_minmax(0,.8fr)] max-[799px]:items-center max-[799px]:gap-x-2 max-[799px]:gap-y-1 max-[799px]:p-3 min-h-11 text-body-medium min-w-11 cursor-pointer rounded-md border border-solid font-sans [-webkit-tap-highlight-color:var(--color-transparent)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary disabled:cursor-default disabled:border-outline-variant disabled:bg-surface-container-high disabled:text-on-surface-variant transition-colors duration-150 motion-reduce:transition-none border-outline-variant bg-surface-container text-on-surface enabled:hover:bg-primary-container enabled:active:bg-secondary-container aria-[current=date]:border-primary aria-pressed:border-primary aria-pressed:bg-primary-container aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-primary", "");
@@ -436,6 +498,7 @@
       }
     }
 
+    // Обновляет прогноз, время получения и статус загрузки.
     function render() {
       button.disabled = busy;
       panel.setAttribute("aria-busy", String(busy));
@@ -449,6 +512,7 @@
       if (!forecast) return;
       const today = cityDay();
       const first = forecast.days[0];
+      // Возвращает выбор на первый день, если новая дата отсутствует в прогнозе.
       if (!forecast.days.some((day) => day.date === selectedDate)) {
         selectedDate = first.date;
       }
@@ -485,12 +549,14 @@
       // Негодная копия не мешает загрузить свежий прогноз.
     }
 
+    // Загружает и сохраняет свежий прогноз, когда это нужно.
     async function refresh(force = false) {
       if (busy) return;
       if (!force && fresh()) { render(); return; }
       busy = true;
       render();
       const controller = new AbortController();
+      // Прерывает запрос, если сервис не ответил за десять секунд.
       const timeout = setTimeout(() => controller.abort(), 10000);
       try {
         const response = await fetch(endpoint, { credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", signal: controller.signal });
@@ -515,18 +581,24 @@
       }
     }
 
+    // Показывает почасовой прогноз для выбранной карточки.
     byId("weather-week").addEventListener("click", (event) => {
       const card = event.target.closest("[data-weather-date]");
       if (!card || card.dataset.weatherDate === selectedDate) return;
       selectedDate = card.dataset.weatherDate;
       render();
     });
+    // Обновляет прогноз вручную, даже если данные ещё актуальны.
     button.addEventListener("click", () => refresh(true));
+    // Проверяет актуальность прогноза при возврате в окно.
     window.addEventListener("focus", () => refresh());
+    // Проверяет актуальность прогноза при восстановлении связи.
     window.addEventListener("online", () => refresh());
     window.addEventListener("offline", render);
+    // Проверяет прогноз, когда вкладка снова видна.
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
     let previousDay = cityDay();
+    // Обновляет прогноз при смене дня и актуализирует текущий час.
     setInterval(() => {
       const nextDay = cityDay();
       const changed = nextDay !== previousDay;
@@ -537,6 +609,7 @@
     refresh();
   }
 
+  // Настраивает настольный калькулятор и восстанавливает последний результат.
   function initCalculator() {
     const KEY = "infohelper.calculator.v1";
     const SCALE = 10n ** 10n;
@@ -551,7 +624,7 @@
     let expression = "";
     let error = "";
 
-    // Фиксированная точность позволяет складывать и округлять дроби без погрешности Number.
+    // Переводит число калькулятора в целые единицы фиксированной точности.
     function units(text) {
       if (typeof text !== "string" || !/^-?\d{1,16}(?:\.\d{0,10})?$/.test(text)) {
         throw new Error("Не больше 16 цифр до запятой и 10 после неё.");
@@ -562,38 +635,44 @@
       return text.startsWith("-") ? -value : value;
     }
 
+    // Превращает вычисленное число в десятичную строку калькулятора.
     function numberText(value) {
       const absolute = value < 0n ? -value : value;
       const fraction = (absolute % SCALE).toString().padStart(10, "0").replace(/0+$/, "");
       return `${value < 0n ? "-" : ""}${absolute / SCALE}${fraction ? `.${fraction}` : ""}`;
     }
 
+    // Форматирует десятичную строку для экрана калькулятора.
     function formatted(text) {
       const [whole, fraction] = text.replace(/^-/, "").split(".");
       return `${text.startsWith("-") ? "−" : ""}${groupDigits(whole)}${fraction !== undefined ? `,${fraction}` : ""}`;
     }
 
+    // Округляет дробь с учётом её знака.
     function rounded(numerator, denominator) {
       const negative = (numerator < 0n) !== (denominator < 0n);
       const result = roundFraction(numerator < 0n ? -numerator : numerator, denominator < 0n ? -denominator : denominator);
       return negative ? -result : result;
     }
 
+    // Выполняет выбранное арифметическое действие.
     function calculate(first, action, second) {
-      const a = units(first);
-      const b = units(second);
+      const leftUnits = units(first);
+      const rightUnits = units(second);
       if (!Object.hasOwn(symbols, action)) throw new Error("Выберите действие.");
-      if (action === "divide" && b === 0n) throw new Error("На ноль делить нельзя");
-      const value = action === "add" ? a + b : action === "subtract" ? a - b
-        : action === "multiply" ? rounded(a * b, SCALE) : rounded(a * SCALE, b);
+      if (action === "divide" && rightUnits === 0n) throw new Error("На ноль делить нельзя");
+      const value = action === "add" ? leftUnits + rightUnits : action === "subtract" ? leftUnits - rightUnits
+        : action === "multiply" ? rounded(leftUnits * rightUnits, SCALE) : rounded(leftUnits * SCALE, rightUnits);
       if (value > LIMIT || value < -LIMIT) throw new Error("Слишком большой результат. Уменьшите числа.");
       return numberText(value);
     }
 
+    // Формирует подпись завершённого выражения.
     function completedExpression(first, action, second) {
       return `${formatted(first)} ${symbols[action]} ${formatted(second)} =`;
     }
 
+    // Обновляет экран, текст ошибки и состояние кнопок действий.
     function render() {
       byId("calculator-expression").textContent = operation ? `${formatted(left)} ${symbols[operation]}` : expression;
       byId("calculator-value").textContent = formatted(input);
@@ -604,6 +683,7 @@
       }
     }
 
+    // Сбрасывает состояние вычисления.
     function reset() {
       input = "0";
       left = null;
@@ -628,6 +708,7 @@
       }
     }
 
+    // Обрабатывает нажатие клавиши калькулятора.
     keys.addEventListener("click", (event) => {
       const button = event.target.closest("button[data-calc]");
       if (!button || !keys.contains(button)) return;
@@ -686,11 +767,13 @@
     render();
   }
 
+  // Восстанавливает заметку и включает её автоматическое сохранение.
   function initNotes() {
     const KEY = "infohelper.notes.v1";
     const input = byId("notes-text");
     const status = byId("notes-status");
 
+    // Показывает результат сохранения заметки.
     function showStatus(saved) {
       status.dataset.state = saved ? "saved" : "error";
       status.textContent = saved ? "Сохранено" : "Не удалось сохранить. Скопируйте текст перед закрытием страницы.";
@@ -714,6 +797,7 @@
       }
     }
 
+    // Сохраняет заметку после изменения текста.
     input.addEventListener("input", () => {
       try {
         localStorage.setItem(KEY, JSON.stringify({ text: input.value }));
@@ -724,6 +808,7 @@
     });
   }
 
+  // Настраивает календарь, редактор и сохранение записей.
   function initCalendar() {
     const CALENDAR_KEY = "infohelper.calendar.v1";
     const types = new Map([
@@ -741,27 +826,31 @@
     let editingId = null;
     let submitted = false;
 
+    // Возвращает число дней в месяце с учётом високосного года.
     function daysInMonth(year, month) {
       if (month === 2) return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 29 : 28;
       return [4, 6, 9, 11].includes(month) ? 30 : 31;
     }
 
+    // Собирает дату в формате, который календарь использует для хранения.
     function dateKey(year, month, day) {
       return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
     }
 
+    // Возвращает сегодняшнюю дату в местном часовом поясе.
     function todayKey() {
       const date = new Date();
       return dateKey(date.getFullYear(), date.getMonth() + 1, date.getDate());
     }
 
+    // Проверяет формат и существование календарной даты.
     function isDate(value) {
       if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
       const [year, month, day] = value.split("-").map(Number);
       return year >= 1 && year <= 9999 && month >= 1 && month <= 12 && day >= 1 && day <= daysInMonth(year, month);
     }
 
-    // Полдень местного времени нужен только для подписей и дней недели, не для хранения.
+    // Преобразует дату записи в местный полдень для подписей и дней недели.
     function localDate(key) {
       const [year, month, day] = key.split("-").map(Number);
       const date = new Date(0);
@@ -770,13 +859,16 @@
       return date;
     }
 
+    // Проверяет необязательное время записи в формате ЧЧ:ММ.
     function isTime(value) {
       return typeof value === "string" && (value === "" || /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value));
     }
 
+    // Проверяет поля записи и возвращает сообщения для невалидных значений.
     function entryErrors(entry) {
+      const title = typeof entry.title === "string" ? entry.title.trim() : "";
       return {
-        title: typeof entry.title !== "string" || !entry.title.trim() ? "Введите название." : entry.title.trim().length > 100 ? "Название — не больше 100 символов." : "",
+        title: !title ? "Введите название." : title.length > 100 ? "Название — не больше 100 символов." : "",
         type: types.has(entry.type) ? "" : "Выберите тип записи.",
         date: isDate(entry.date) ? "" : "Выберите существующую дату.",
         time: isTime(entry.time) ? "" : "Введите время от 00:00 до 23:59, например 18:00.",
@@ -786,13 +878,18 @@
 
     const stored = load(CALENDAR_KEY);
     const seenIds = new Set();
-    let entries = (Array.isArray(stored) ? stored : []).filter((entry) => {
-      if (!entry || typeof entry.id !== "string" || !/^[a-zA-Z0-9-]{1,80}$/.test(entry.id) || seenIds.has(entry.id)) return false;
-      if (Object.values(entryErrors(entry)).some(Boolean)) return false;
-      seenIds.add(entry.id);
-      return true;
-    }).map(({ id, title, type, date, time, note }) => ({ id, title: title.trim(), type, date, time, note }));
+    let entries = (Array.isArray(stored) ? stored : [])
+      // Пропускает только корректные записи с неповторяющимися идентификаторами.
+      .filter((entry) => {
+        if (!entry || typeof entry.id !== "string" || !/^[a-zA-Z0-9-]{1,80}$/.test(entry.id) || seenIds.has(entry.id)) return false;
+        if (Object.values(entryErrors(entry)).some(Boolean)) return false;
+        seenIds.add(entry.id);
+        return true;
+      })
+      // Оставляет поля календаря и убирает пробелы вокруг названия.
+      .map(({ id, title, type, date, time, note }) => ({ id, title: title.trim(), type, date, time, note }));
 
+    // Обновляет сегодняшнюю дату на кнопке календаря.
     function refreshMiniCalendar() {
       const today = localDate(todayKey());
       byId("mini-calendar-month").textContent = new Intl.DateTimeFormat("ru-RU", { month: "short" }).format(today);
@@ -800,18 +897,20 @@
       toggle.setAttribute("aria-label", `Открыть календарь. Сегодня ${fullDate.format(today)}`);
     }
 
+    // Подставляет подходящее склонение слова «запись».
     function entryCount(count) {
       const ending = new Intl.PluralRules("ru-RU").select(count);
       return `${count} ${{ one: "запись", few: "записи", many: "записей", other: "записи" }[ending]}`;
     }
 
+    // Строит сетку месяца и отмечает выбранную дату и дни с записями.
     function renderDays() {
       const [year, month] = selectedDate.split("-").map(Number);
       byId("calendar-month").textContent = monthName.format(localDate(dateKey(year, month, 1)));
       byId("calendar-prev").disabled = year === 1 && month === 1;
       byId("calendar-next").disabled = year === 9999 && month === 12;
       const counts = new Map();
-      entries.forEach((entry) => counts.set(entry.date, (counts.get(entry.date) || 0) + 1));
+      for (const entry of entries) counts.set(entry.date, (counts.get(entry.date) || 0) + 1);
       const fragment = document.createDocumentFragment();
       const offset = (localDate(dateKey(year, month, 1)).getDay() + 6) % 7;
       for (let index = 0; index < offset; index++) {
@@ -832,12 +931,14 @@
         button.setAttribute("aria-pressed", String(key === selectedDate));
         button.setAttribute("aria-label", `${fullDate.format(localDate(key))}, ${entryCount(count)}`);
         if (key === today) button.setAttribute("aria-current", "date");
+        // Открывает выбранный день и сохраняет фокус на его кнопке.
         button.addEventListener("click", () => selectDate(key, true));
         fragment.append(button);
       }
       days.replaceChildren(fragment);
     }
 
+    // Создаёт карточку записи с кнопками редактирования и удаления.
     function createEntryCard(entry) {
       const item = document.createElement("li");
       item.className = "calendar-entry min-w-0 rounded-md border border-solid border-outline-variant bg-surface-container p-4";
@@ -872,14 +973,17 @@
       edit.className = "quiet-button edit-entry min-h-11 px-4 py-2 text-label font-semibold min-w-11 cursor-pointer rounded-md border border-solid font-sans [-webkit-tap-highlight-color:var(--color-transparent)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary disabled:cursor-default disabled:border-outline-variant disabled:bg-surface-container-high disabled:text-on-surface-variant transition-colors duration-150 motion-reduce:transition-none border-outline-variant bg-surface text-primary enabled:hover:border-primary enabled:hover:bg-primary-container enabled:active:bg-secondary-container";
       edit.textContent = "Изменить";
       edit.setAttribute("aria-label", `Изменить: ${entry.title}`);
+      // Открывает редактор выбранной записи.
       edit.addEventListener("click", () => openEditor(entry));
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "quiet-button delete-entry min-h-11 px-4 py-2 text-label font-semibold min-w-11 cursor-pointer rounded-md border border-solid font-sans [-webkit-tap-highlight-color:var(--color-transparent)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary disabled:cursor-default disabled:border-outline-variant disabled:bg-surface-container-high disabled:text-on-surface-variant transition-colors duration-150 motion-reduce:transition-none border-outline-variant bg-surface text-error enabled:hover:border-error enabled:hover:bg-error-container enabled:active:bg-surface-container-high focus-visible:outline-error";
       remove.textContent = "Удалить";
       remove.setAttribute("aria-label", `Удалить: ${entry.title}`);
+      // Удаляет запись и обновляет список выбранного дня.
       remove.addEventListener("click", () => {
-        entries = entries.filter((value) => value.id !== entry.id);
+        // Оставляет все записи, кроме удаляемой.
+        entries = entries.filter((savedEntry) => savedEntry.id !== entry.id);
         save(CALENDAR_KEY, entries);
         render();
         byId("calendar-status").textContent = storageAvailable ? "Запись удалена." : "Запись удалена в этом окне. Сохранение недоступно.";
@@ -890,21 +994,28 @@
       return item;
     }
 
+    // Обновляет календарь и выводит записи выбранного дня по времени.
     function render() {
       refreshMiniCalendar();
       renderDays();
       byId("calendar-selected-date").textContent = fullDate.format(localDate(selectedDate));
+      // Отбирает записи на выбранную дату.
       const selectedEntries = entries.filter((entry) => entry.date === selectedDate)
-        .sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99"));
+        // Ставит записи без времени после записей с временем.
+        .sort((firstEntry, secondEntry) => (firstEntry.time || "99:99").localeCompare(secondEntry.time || "99:99"));
       byId("calendar-count").textContent = entryCount(selectedEntries.length);
       byId("calendar-empty").hidden = selectedEntries.length > 0;
       byId("calendar-entries").replaceChildren(...selectedEntries.map(createEntryCard));
     }
 
+    // Скрывает сообщения об ошибках у полей редактора.
     function clearErrors() {
-      fields.forEach((field) => showFieldError(byId(`entry-${field}`), `entry-${field}-error`, "", false));
+      for (const field of fields) {
+        showFieldError(byId(`entry-${field}`), `entry-${field}-error`, "", false);
+      }
     }
 
+    // Закрывает редактор и возвращает список записей.
     function closeEditor() {
       form.hidden = true;
       byId("calendar-list-view").hidden = false;
@@ -915,6 +1026,7 @@
       clearErrors();
     }
 
+    // Переключает календарь на указанную дату.
     function selectDate(key, focusDay = false) {
       if (!isDate(key)) return;
       selectedDate = key;
@@ -923,6 +1035,7 @@
       if (focusDay) days.querySelector(`[data-date="${selectedDate}"]`).focus();
     }
 
+    // Открывает форму новой или существующей записи.
     function openEditor(entry = null) {
       form.reset();
       clearErrors();
@@ -938,25 +1051,34 @@
       byId("entry-title").focus();
     }
 
+    // Читает значения полей редактора.
     function readForm() {
+      // Связывает имя каждого поля с его текущим значением.
       return Object.fromEntries(fields.map((field) => [field, byId(`entry-${field}`).value]));
     }
 
+    // Показывает ошибки полей и возвращает имя первого поля с ошибкой.
     function showEntryErrors(entry) {
       const errors = entryErrors(entry);
-      fields.forEach((field) => showFieldError(byId(`entry-${field}`), `entry-${field}-error`, errors[field], true));
+      for (const field of fields) {
+        showFieldError(byId(`entry-${field}`), `entry-${field}-error`, errors[field], true);
+      }
+      // Находит первое поле, для которого есть сообщение об ошибке.
       return fields.find((field) => errors[field]);
     }
 
+    // Переключает месяц, сохраняя номер дня, если он существует.
     function moveMonth(step) {
-      let [year, month, day] = selectedDate.split("-").map(Number);
-      month += step;
+      const [selectedYear, selectedMonth, day] = selectedDate.split("-").map(Number);
+      let year = selectedYear;
+      let month = selectedMonth + step;
       if (month === 0) { year--; month = 12; }
       if (month === 13) { year++; month = 1; }
       if (year < 1 || year > 9999) return;
       selectDate(dateKey(year, month, Math.min(day, daysInMonth(year, month))));
     }
 
+    // Открывает диалог календаря и переводит фокус на кнопку закрытия.
     toggle.addEventListener("click", () => {
       closeEditor();
       render();
@@ -966,25 +1088,33 @@
       document.body.classList.add("calendar-open");
       byId("calendar-close").focus();
     });
+    // Закрывает диалог календаря по кнопке.
     byId("calendar-close").addEventListener("click", () => dialog.close());
+    // После закрытия календаря возвращает фокус на кнопку открытия.
     dialog.addEventListener("close", () => {
       closeEditor();
       toggle.setAttribute("aria-expanded", "false");
       document.body.classList.remove("calendar-open");
       toggle.focus();
     });
+    // Удерживает фокус в открытом календаре при навигации клавишей Tab.
     dialog.addEventListener("keydown", (event) => {
       if (event.key !== "Tab") return;
       const focusable = [...dialog.querySelectorAll("button:not(:disabled), input, select, textarea, [tabindex='0']")]
+        // Оставляет видимые элементы, доступные с клавиатуры.
         .filter((element) => element.tabIndex >= 0 && element.getClientRects().length);
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     });
+    // Открывает предыдущий месяц.
     byId("calendar-prev").addEventListener("click", () => moveMonth(-1));
+    // Открывает следующий месяц.
     byId("calendar-next").addEventListener("click", () => moveMonth(1));
+    // Возвращает календарь к сегодняшней дате.
     byId("calendar-today").addEventListener("click", () => selectDate(todayKey(), true));
+    // Перемещает выбор по сетке дней клавишами со стрелками.
     days.addEventListener("keydown", (event) => {
       const steps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
       if (!Object.hasOwn(steps, event.key)) return;
@@ -994,30 +1124,40 @@
       const key = dateKey(date.getFullYear(), date.getMonth() + 1, date.getDate());
       if (isDate(key)) selectDate(key, true);
     });
+    // Открывает форму для новой записи.
     byId("calendar-add").addEventListener("click", () => openEditor());
+    // Закрывает форму и возвращает фокус на кнопку добавления.
     byId("calendar-cancel").addEventListener("click", () => { closeEditor(); byId("calendar-add").focus(); });
+    // Уточняет ошибки при вводе после первой попытки сохранения.
     form.addEventListener("input", () => { if (submitted) showEntryErrors(readForm()); });
+    // Проверяет запись и сохраняет её, если все поля корректны.
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       submitted = true;
       const entry = readForm();
       const invalidField = showEntryErrors(entry);
-      if (invalidField) { byId(`entry-${invalidField}`).focus(); return; }
-      entry.title = entry.title.trim();
-      entry.id = editingId || (typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`);
-      const index = entries.findIndex((value) => value.id === entry.id);
-      if (index === -1) entries.push(entry);
-      else entries[index] = entry;
-      save(CALENDAR_KEY, entries);
-      selectDate(entry.date);
-      byId("calendar-status").textContent = storageAvailable ? "Запись сохранена." : "Запись доступна в этом окне. Сохранение недоступно.";
-      byId("calendar-entries").querySelector(`[data-entry-id="${entry.id}"] .edit-entry`).focus();
+      if (invalidField) {
+        byId(`entry-${invalidField}`).focus();
+      } else {
+        entry.title = entry.title.trim();
+        entry.id = editingId || (typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`);
+        // Находит место записи, если она уже сохранена.
+        const index = entries.findIndex((savedEntry) => savedEntry.id === entry.id);
+        if (index === -1) entries.push(entry);
+        else entries[index] = entry;
+        save(CALENDAR_KEY, entries);
+        selectDate(entry.date);
+        byId("calendar-status").textContent = storageAvailable ? "Запись сохранена." : "Запись доступна в этом окне. Сохранение недоступно.";
+        byId("calendar-entries").querySelector(`[data-entry-id="${entry.id}"] .edit-entry`).focus();
+      }
     });
     window.addEventListener("focus", refreshMiniCalendar);
+    // Обновляет дату на кнопке календаря при возврате во вкладку.
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshMiniCalendar(); });
     refreshMiniCalendar();
   }
 
+  // Настраивает выбор инструмента и внешний график котировок.
   function initStocks() {
     const company = byId("stocks-company");
     const refresh = byId("stocks-refresh");
@@ -1038,6 +1178,7 @@
     let resizeTimer;
     let frameWidth = 0;
 
+    // Обновляет график и статус для выбранного инструмента.
     function render() {
       clearTimeout(timer);
       clearTimeout(resizeTimer);
@@ -1085,6 +1226,7 @@
       frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
       frame.setAttribute("referrerpolicy", "no-referrer");
       frame.setAttribute("aria-describedby", "stocks-help");
+      // Обновляет статус после загрузки iframe.
       frame.addEventListener("load", () => {
         if (activeFrame !== frame) return;
         clearTimeout(timer);
@@ -1092,6 +1234,7 @@
         // load срабатывает и для HTTP-ошибки: наличие котировок внутри чужого iframe не проверяем.
         status.textContent = `${description}. Если график не появился, откройте Investing.com по ссылке ниже.`;
       });
+      // Показывает ошибку, если iframe не удалось открыть.
       frame.addEventListener("error", () => {
         if (activeFrame !== frame) return;
         clearTimeout(timer);
@@ -1104,6 +1247,7 @@
       chart.hidden = false;
       status.textContent = `${description}. Открываем график…`;
       chart.replaceChildren(frame);
+      // Разрешает повторить загрузку при долгом ожидании.
       timer = setTimeout(() => {
         if (activeFrame !== frame) return;
         refresh.disabled = false;
@@ -1113,10 +1257,12 @@
 
     company.addEventListener("change", render);
     refresh.addEventListener("click", render);
+    // Подстраивает график под новую ширину после изменения размера окна.
     const resizeChart = () => {
       clearTimeout(resizeTimer);
       const width = Math.floor(chart.clientWidth);
       if (!activeFrame || !width || width === frameWidth) return;
+      // Перезагружает график, если ширина после паузы всё ещё изменилась.
       resizeTimer = setTimeout(() => {
         if (activeFrame && Math.floor(chart.clientWidth) !== frameWidth) render();
       }, 250);
@@ -1127,6 +1273,7 @@
       window.addEventListener("resize", resizeChart);
     }
     window.addEventListener("offline", render);
+    // Предлагает обновить график после восстановления связи.
     window.addEventListener("online", () => {
       if (instruments.has(company.value)) {
         refresh.disabled = false;
@@ -1136,27 +1283,53 @@
     render();
   }
 
-  const feedbackForm = byId("feedback-form");
-  const feedbackPhone = byId("feedback-phone");
-  feedbackPhone.addEventListener("input", () => {
-    const value = feedbackPhone.value;
-    const digits = value.replace(/\D/g, "");
-    if (digits === value) return;
-    const caret = value.slice(0, feedbackPhone.selectionStart).replace(/\D/g, "").length;
-    feedbackPhone.value = digits;
-    feedbackPhone.setSelectionRange(caret, caret);
-  });
-  feedbackForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    feedbackForm.reset();
-    byId("feedback-status").textContent = "Спасибо, сообщение получено";
-  });
+  // Настраивает локальную проверку формы обратной связи.
+  function initFeedback() {
+    const form = byId("feedback-form");
+    const emailInput = byId("feedback-email");
+    const phoneInput = byId("feedback-phone");
+    const status = byId("feedback-status");
+    const emailErrorId = "feedback-email-error";
+
+    // Оставляет в номере только цифры и восстанавливает позицию курсора.
+    phoneInput.addEventListener("input", () => {
+      const value = phoneInput.value;
+      const digits = value.replace(/\D/g, "");
+      if (digits === value) return;
+      const caret = value.slice(0, phoneInput.selectionStart).replace(/\D/g, "").length;
+      phoneInput.value = digits;
+      phoneInput.setSelectionRange(caret, caret);
+    });
+
+    // Убирает сообщение, когда формат e-mail исправлен или поле очищено.
+    emailInput.addEventListener("input", () => {
+      if (!emailInput.value.trim() || !emailInput.validity.typeMismatch) {
+        showFieldError(emailInput, emailErrorId, "", false);
+      }
+    });
+
+    // Проверяет e-mail и показывает подтверждение при успешной отправке формы.
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const email = emailInput.value.trim();
+      if (email && emailInput.validity.typeMismatch) {
+        status.textContent = "";
+        showFieldError(emailInput, emailErrorId, "Введите e-mail в правильном формате.", true);
+        emailInput.focus();
+      } else {
+        showFieldError(emailInput, emailErrorId, "", false);
+        form.reset();
+        status.textContent = "Спасибо, сообщение получено";
+      }
+    });
+  }
 
   renderConverter();
   renderDiscount();
   initCalculator();
   initNotes();
   initCalendar();
+  initFeedback();
   initStocks();
   initWeather();
 })();
