@@ -1298,6 +1298,42 @@
     return "";
   }
 
+  // Проверяет пробелы, длину и формат необязательного E-mail.
+  function getFeedbackEmailError(value) {
+    const email = value.trim();
+    if (value !== email || /\s/u.test(email)) {
+      return "Введите E-mail без пробелов.";
+    }
+    if (email === "") {
+      return "";
+    }
+    if (email.length > 254) {
+      return "E-mail должен содержать не более 254 символов.";
+    }
+
+    const parts = email.split("@");
+    const [localPart, domain] = parts;
+    if (parts.length !== 2 || !localPart || !domain) {
+      return "Введите E-mail в формате name@example.com.";
+    }
+
+    const localSegmentPattern = /^[a-z0-9!#$%&'*+\/=?^_`{|}~-]+$/i;
+    // Проверяет символы до @ и пустые части между точками.
+    const invalidLocalPart = localPart.split(".").some((segment) => !localSegmentPattern.test(segment));
+    if (invalidLocalPart) {
+      return "Проверьте символы и точки в части E-mail до @.";
+    }
+
+    const domainParts = domain.split(".");
+    const domainPartPattern = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
+    // Проверяет символы и длину каждой части домена.
+    const invalidDomain = domainParts.some((part) => !domainPartPattern.test(part));
+    if (domainParts.length < 2 || invalidDomain) {
+      return "Введите домен после @, например example.com.";
+    }
+    return "";
+  }
+
   // Настраивает локальную проверку формы обратной связи.
   function initFeedback() {
     const form = byId("feedback-form");
@@ -1320,7 +1356,7 @@
 
     // Убирает сообщение, когда формат e-mail исправлен или поле очищено.
     emailInput.addEventListener("input", () => {
-      if (!emailInput.value.trim() || !emailInput.validity.typeMismatch) {
+      if (getFeedbackEmailError(emailInput.value) === "") {
         showFieldError(emailInput, emailErrorId, "", false);
       }
     });
@@ -1329,10 +1365,7 @@
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const nameError = getFeedbackNameError(nameInput.value);
-      const email = emailInput.value.trim();
-      const emailError = email && emailInput.validity.typeMismatch
-        ? "Введите e-mail в правильном формате."
-        : "";
+      const emailError = getFeedbackEmailError(emailInput.value);
       showFieldError(nameInput, nameErrorId, nameError, true);
       showFieldError(emailInput, emailErrorId, emailError, true);
       if (nameError || emailError) {
