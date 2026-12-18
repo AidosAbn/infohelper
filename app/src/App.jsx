@@ -1,122 +1,54 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import SpendCard from './components/SpendCard.jsx'
+import DiscountCard from './components/DiscountCard.jsx'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+const spends = [
+  { id: 1, category: 'Продукты', amount: 15000, date: '2026-12-14', comment: 'Покупки на неделю' },
+  { id: 2, category: 'Транспорт', amount: 240, date: '2026-12-14', comment: '' },
+  { id: 3, category: 'Книги', amount: 4500, date: '2026-12-13', comment: 'Учебник по JavaScript' },
+]
 
+const discountExamples = [
+  { id: 'backpack', name: 'Рюкзак', price: 15000, discountPercent: 10 },
+  { id: 'book', name: 'Книга', price: 10000, discountPercent: 12.5 },
+  { id: 'notebook', name: 'Блокнот', price: 999, discountPercent: 10 },
+]
+
+export default function App() {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
+    <main className="mx-auto max-w-3xl px-4 py-8 sm:px-8">
+      <h1 className="text-3xl font-bold">Информация под рукой</h1>
+      <section className="mt-8" aria-labelledby="spends-heading">
+        <h2 id="spends-heading" className="mb-4 text-2xl font-semibold text-primary">
+          Расходы
+        </h2>
+        <ul className="grid gap-4">
+          {spends.map((spend) => (
+            <SpendCard
+              key={spend.id}
+              category={spend.category}
+              amount={spend.amount}
+              date={spend.date}
+              comment={spend.comment}
+            />
+          ))}
+        </ul>
       </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
+      <section className="mt-8" aria-labelledby="discounts-heading">
+        <h2 id="discounts-heading" className="mb-4 text-2xl font-semibold text-primary">
+          Цена со скидкой
+        </h2>
+        <ul className="grid gap-4">
+          {discountExamples.map((item) => (
+            <DiscountCard
+              key={item.id}
+              name={item.name}
+              price={item.price}
+              discountPercent={item.discountPercent}
+            />
+          ))}
+        </ul>
       </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    </main>
   )
 }
-
-export default App
