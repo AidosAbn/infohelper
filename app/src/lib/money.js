@@ -32,19 +32,54 @@ export function roundFraction(numerator, denominator) {
 // Проверяет курс и сумму и рассчитывает результат конвертации.
 export function readConverter(rateText, amountText, selectedDirection) {
   const rate = parseDecimal(rateText);
-  const amount = parseDecimal(amountText, { decimals: selectedDirection === "usd-kzt" ? 2 : 0 });
+  const inTenge = selectedDirection === "to-kzt";
+  const amount = parseDecimal(amountText, { decimals: inTenge ? 2 : 0 });
   const errors = { rate: rate.error, amount: amount.error };
-  if (rate.error || amount.error) return { errors };
-  const inTenge = selectedDirection === "usd-kzt";
+  if (amount.error) return { errors };
+  const inputMinorUnits = amount.units * (inTenge ? 100n : 1n) / amount.scale;
+  if (inputMinorUnits > MAX_MONEY) errors.amount = "Слишком большая сумма. Уменьшите значение.";
+  if (rate.error || errors.amount) return { errors };
   const converted = inTenge
     ? roundFraction(amount.units * rate.units, amount.scale * rate.scale)
     : roundFraction(amount.units * rate.scale * 100n, amount.scale * rate.units);
-  const inputMinorUnits = amount.units * (inTenge ? 100n : 1n) / amount.scale;
-  if (converted > MAX_MONEY || inputMinorUnits > MAX_MONEY) {
+  if (converted > MAX_MONEY) {
     errors.amount = "Слишком большая сумма. Уменьшите значение.";
     return { errors };
   }
   return { errors, converted };
+}
+
+// Восстанавливает курсы и читает старые расчёты, где был только доллар.
+export function restoreConverter(saved) {
+  const currency = saved?.currency === "CNY" ? "CNY" : "USD";
+  const fromTenge = saved?.direction === "from-kzt" || saved?.direction === "kzt-usd";
+  const direction = fromTenge ? "from-kzt" : "to-kzt";
+  const rates = { USD: "", CNY: "" };
+  for (const code of Object.keys(rates)) {
+    const rate = saved?.rates?.[code] ?? (code === "USD" ? saved?.rate : "");
+    if (!parseDecimal(rate).error) rates[code] = rate;
+  }
+  const result = readConverter(rates[currency], saved?.amount, direction);
+  const amount = result.errors.amount ? "" : saved.amount;
+  return { currency, direction, rates, amount };
+}
+
+// Сохраняет курсы независимо от суммы, а корректную сумму вместе с её направлением.
+export function converterSnapshot(previous, { currency, direction, rate, amount }, errors) {
+  const rates = errors.rate ? previous.rates : { ...previous.rates, [currency]: rate.trim() };
+  const next = { currency, direction, rates };
+  if (!errors.amount) {
+    next.amount = amount.trim();
+  } else if (previous.amount) {
+    next.amount = previous.amount;
+    next.direction = previous.direction;
+  }
+  // Проверяем совместимость со старой суммой или курсом, если одно из полей неверно.
+  if ((errors.amount || errors.rate) && next.amount &&
+      readConverter(rates[currency], next.amount, next.direction).errors.amount) {
+    return previous;
+  }
+  return next;
 }
 
 // Проверяет цену и процент и рассчитывает скидку и итоговую цену.
@@ -70,7 +105,7 @@ export function formatTenge(value) {
   return `${groupDigits(value)} ₸`;
 }
 
-// Форматирует сумму в долларах и центах для вывода.
-export function formatDollars(cents) {
-  return `${groupDigits(cents / 100n)},${(cents % 100n).toString().padStart(2, "0")} $`;
+// Выводит доллары или юани с двумя знаками после запятой.
+export function formatForeignAmount(minorUnits, symbol) {
+  return `${groupDigits(minorUnits / 100n)},${(minorUnits % 100n).toString().padStart(2, "0")} ${symbol}`;
 }

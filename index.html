@@ -8,10 +8,6 @@
     <title>Информация под рукой</title>
     <link rel="stylesheet" href="styles.css">
     <style type="text/tailwindcss">
-      @import "tailwindcss/theme.css" layer(theme);
-      @import "tailwindcss/utilities.css" layer(utilities);
-    </style>
-    <style type="text/tailwindcss">
       @theme {
         --color-primary: #7c203a;
         --color-on-primary: #ffffff;
@@ -149,6 +145,8 @@
         --shadow-level-2: 0 2px 6px color-mix(in srgb, var(--color-shadow) 16%, transparent), 0 2px 4px color-mix(in srgb, var(--color-shadow) 8%, transparent);
         --shadow-level-3: 0 4px 8px color-mix(in srgb, var(--color-shadow) 16%, transparent), 0 8px 24px color-mix(in srgb, var(--color-shadow) 12%, transparent);
       }
+      @import "tailwindcss/theme.css" layer(theme);
+      @import "tailwindcss/utilities.css" layer(utilities);
     </style>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script src="script.js" defer></script>
@@ -205,18 +203,22 @@
       <div class="calculators grid grid-cols-2 items-start gap-6 max-[799px]:grid-cols-1 max-[799px]:gap-5">
         <section class="calculator converter-card col-start-1 row-start-1 flex min-w-0 flex-col rounded-xl border border-solid border-outline-variant bg-surface p-7 shadow-level-1 max-[799px]:rounded-lg max-[799px]:px-5 max-[799px]:py-[22px]" aria-labelledby="converter-heading">
           <header class="card-heading mb-7 flex items-center gap-4 max-[799px]:mb-6 max-[799px]:gap-3">
-            <span class="card-icon currency-icon flex size-12 shrink-0 items-center justify-center gap-1 rounded-lg bg-primary-container text-title-small text-primary" aria-hidden="true">$<span class="text-label-medium">↔</span>₸</span>
-            <div><h2 id="converter-heading" class="m-0 text-title-medium tracking-title max-[799px]:text-title-small">Конвертер валют</h2><p class="mt-2 mb-0 text-body-small text-on-surface-variant max-[799px]:text-label-compact">Доллары и тенге по вашему курсу</p></div>
+            <span class="card-icon currency-icon flex size-12 shrink-0 items-center justify-center gap-1 rounded-lg bg-primary-container text-title-small text-primary" aria-hidden="true"><span id="currency-symbol">$</span><span class="text-label-medium">↔</span>₸</span>
+            <div><h2 id="converter-heading" class="m-0 text-title-medium tracking-title max-[799px]:text-title-small">Конвертер валют</h2><p class="mt-2 mb-0 text-body-small text-on-surface-variant max-[799px]:text-label-compact">Доллары и юани в тенге и обратно</p></div>
           </header>
 
           <form id="converter-form" novalidate autocomplete="off">
+            <div class="mb-4 grid grid-cols-2 gap-2" role="group" aria-label="Валюта">
+              <button id="currency-usd" type="button" data-currency="USD" aria-pressed="true" class="min-h-11 min-w-11 cursor-pointer rounded-md border border-solid border-outline bg-surface px-2 py-2 font-sans text-label-button text-on-surface hover:bg-surface-container focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary aria-pressed:border-primary aria-pressed:bg-primary-container aria-pressed:text-on-primary-container">Доллар (USD)</button>
+              <button id="currency-cny" type="button" data-currency="CNY" aria-pressed="false" class="min-h-11 min-w-11 cursor-pointer rounded-md border border-solid border-outline bg-surface px-2 py-2 font-sans text-label-button text-on-surface hover:bg-surface-container focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary aria-pressed:border-primary aria-pressed:bg-primary-container aria-pressed:text-on-primary-container">Юань (CNY)</button>
+            </div>
             <div class="direction-switch mb-6 grid grid-cols-2 gap-2 rounded-md bg-surface-container p-2" role="group" aria-label="Направление перевода">
-              <button type="button" class="direction-button min-h-11 px-2 py-2 text-label font-semibold min-w-11 cursor-pointer rounded-md border border-solid font-sans [-webkit-tap-highlight-color:var(--color-transparent)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary disabled:cursor-default disabled:border-outline-variant disabled:bg-surface-container-high disabled:text-on-surface-variant transition-colors duration-150 motion-reduce:transition-none border-transparent bg-transparent text-on-surface-variant enabled:hover:bg-primary-container enabled:active:bg-secondary-container aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:enabled:hover:bg-on-primary-container aria-pressed:enabled:hover:text-on-primary aria-pressed:enabled:active:bg-primary" data-direction="usd-kzt" aria-pressed="true">Доллары → Тенге</button>
-              <button type="button" class="direction-button min-h-11 px-2 py-2 text-label font-semibold min-w-11 cursor-pointer rounded-md border border-solid font-sans [-webkit-tap-highlight-color:var(--color-transparent)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary disabled:cursor-default disabled:border-outline-variant disabled:bg-surface-container-high disabled:text-on-surface-variant transition-colors duration-150 motion-reduce:transition-none border-transparent bg-transparent text-on-surface-variant enabled:hover:bg-primary-container enabled:active:bg-secondary-container aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:enabled:hover:bg-on-primary-container aria-pressed:enabled:hover:text-on-primary aria-pressed:enabled:active:bg-primary" data-direction="kzt-usd" aria-pressed="false">Тенге → Доллары</button>
+              <button type="button" class="direction-button min-h-11 px-2 py-2 text-label font-semibold min-w-11 cursor-pointer rounded-md border border-solid font-sans [-webkit-tap-highlight-color:var(--color-transparent)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary disabled:cursor-default disabled:border-outline-variant disabled:bg-surface-container-high disabled:text-on-surface-variant transition-colors duration-150 motion-reduce:transition-none border-transparent bg-transparent text-on-surface-variant enabled:hover:bg-primary-container enabled:active:bg-secondary-container aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:enabled:hover:bg-on-primary-container aria-pressed:enabled:hover:text-on-primary aria-pressed:enabled:active:bg-primary" data-direction="to-kzt" aria-pressed="true">Доллары → Тенге</button>
+              <button type="button" class="direction-button min-h-11 px-2 py-2 text-label font-semibold min-w-11 cursor-pointer rounded-md border border-solid font-sans [-webkit-tap-highlight-color:var(--color-transparent)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary disabled:cursor-default disabled:border-outline-variant disabled:bg-surface-container-high disabled:text-on-surface-variant transition-colors duration-150 motion-reduce:transition-none border-transparent bg-transparent text-on-surface-variant enabled:hover:bg-primary-container enabled:active:bg-secondary-container aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:enabled:hover:bg-on-primary-container aria-pressed:enabled:hover:text-on-primary aria-pressed:enabled:active:bg-primary" data-direction="from-kzt" aria-pressed="false">Тенге → Доллары</button>
             </div>
 
             <div class="field mb-6 min-w-0">
-              <label for="exchange-rate" class="mb-2 block text-label-medium font-semibold text-on-surface">Курс: ₸ за 1 $</label>
+              <label id="rate-label" for="exchange-rate" class="mb-2 block text-label-medium font-semibold text-on-surface">Курс: ₸ за 1 $</label>
               <input id="exchange-rate" type="text" inputmode="decimal" maxlength="48" placeholder="Например, 500" aria-describedby="rate-hint rate-error" spellcheck="false" class="min-h-11 min-w-11 w-full rounded-md font-sans border border-solid border-outline bg-surface text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary aria-invalid:border-error aria-invalid:hover:border-error aria-invalid:focus:border-error aria-invalid:focus-visible:outline-error transition-colors duration-150 motion-reduce:transition-none block px-4 py-2 placeholder:text-body-placeholder placeholder:text-on-surface-variant placeholder:opacity-100 h-[54px] text-body-input tabular-nums">
               <p id="rate-hint" class="field-hint mt-2 mb-0 text-body-small text-on-surface-variant [overflow-wrap:anywhere]">Введите курс вручную</p>
               <p id="rate-error" class="field-error mt-2 mb-0 text-body-small text-error [overflow-wrap:anywhere]" hidden></p>

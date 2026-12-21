@@ -5,18 +5,24 @@
   const MAX_MONEY = BigInt(Number.MAX_SAFE_INTEGER);
   const CONVERTER_KEY = "infohelper.converter.v1";
   const DISCOUNT_KEY = "infohelper.discount.v1";
+  const currencies = {
+    USD: { name: "Доллары", symbol: "$", example: "500", resultLabel: "Сумма в долларах" },
+    CNY: { name: "Юани", symbol: "¥", example: "70", resultLabel: "Сумма в юанях" },
+  };
   // Находит элемент страницы по его идентификатору.
   const byId = (id) => document.getElementById(id);
   const rateInput = byId("exchange-rate");
   const amountInput = byId("currency-amount");
   const priceInput = byId("product-price");
   const percentInput = byId("discount-percent");
+  const currencyButtons = [byId("currency-usd"), byId("currency-cny")];
   const directionButtons = document.querySelectorAll("[data-direction]");
   const presetButtons = document.querySelectorAll("[data-discount]");
   const touched = { rate: false, amount: false, price: false, percent: false };
   const lastSaved = new Map();
-  let direction = "usd-kzt";
   let storageAvailable = true;
+  let savedConverter = restoreConverter(load(CONVERTER_KEY));
+  let { currency, direction } = savedConverter;
 
   // Проверяет число из поля и возвращает его в виде точной десятичной дроби.
   function parseDecimal(raw, { decimals, allowZero = false } = {}) {
@@ -50,19 +56,54 @@
   // Проверяет курс и сумму и рассчитывает результат конвертации.
   function readConverter(rateText, amountText, selectedDirection) {
     const rate = parseDecimal(rateText);
-    const amount = parseDecimal(amountText, { decimals: selectedDirection === "usd-kzt" ? 2 : 0 });
+    const inTenge = selectedDirection === "to-kzt";
+    const amount = parseDecimal(amountText, { decimals: inTenge ? 2 : 0 });
     const errors = { rate: rate.error, amount: amount.error };
-    if (rate.error || amount.error) return { errors };
-    const inTenge = selectedDirection === "usd-kzt";
+    if (amount.error) return { errors };
+    const inputMinorUnits = amount.units * (inTenge ? 100n : 1n) / amount.scale;
+    if (inputMinorUnits > MAX_MONEY) errors.amount = "Слишком большая сумма. Уменьшите значение.";
+    if (rate.error || errors.amount) return { errors };
     const converted = inTenge
       ? roundFraction(amount.units * rate.units, amount.scale * rate.scale)
       : roundFraction(amount.units * rate.scale * 100n, amount.scale * rate.units);
-    const inputMinorUnits = amount.units * (inTenge ? 100n : 1n) / amount.scale;
-    if (converted > MAX_MONEY || inputMinorUnits > MAX_MONEY) {
+    if (converted > MAX_MONEY) {
       errors.amount = "Слишком большая сумма. Уменьшите значение.";
       return { errors };
     }
     return { errors, converted };
+  }
+
+  // Восстанавливает курсы и читает старые расчёты, где был только доллар.
+  function restoreConverter(saved) {
+    const currency = saved?.currency === "CNY" ? "CNY" : "USD";
+    const fromTenge = saved?.direction === "from-kzt" || saved?.direction === "kzt-usd";
+    const direction = fromTenge ? "from-kzt" : "to-kzt";
+    const rates = { USD: "", CNY: "" };
+    for (const code of Object.keys(rates)) {
+      const rate = saved?.rates?.[code] ?? (code === "USD" ? saved?.rate : "");
+      if (!parseDecimal(rate).error) rates[code] = rate;
+    }
+    const result = readConverter(rates[currency], saved?.amount, direction);
+    const amount = result.errors.amount ? "" : saved.amount;
+    return { currency, direction, rates, amount };
+  }
+
+  // Сохраняет курсы независимо от суммы, а корректную сумму вместе с её направлением.
+  function converterSnapshot(previous, { currency, direction, rate, amount }, errors) {
+    const rates = errors.rate ? previous.rates : { ...previous.rates, [currency]: rate.trim() };
+    const next = { currency, direction, rates };
+    if (!errors.amount) {
+      next.amount = amount.trim();
+    } else if (previous.amount) {
+      next.amount = previous.amount;
+      next.direction = previous.direction;
+    }
+    // Проверяем совместимость со старой суммой или курсом, если одно из полей неверно.
+    if ((errors.amount || errors.rate) && next.amount &&
+        readConverter(rates[currency], next.amount, next.direction).errors.amount) {
+      return previous;
+    }
+    return next;
   }
 
   // Проверяет цену и процент и рассчитывает скидку и итоговую цену.
@@ -88,9 +129,9 @@
     return `${groupDigits(value)} ₸`;
   }
 
-  // Форматирует сумму в долларах и центах для вывода.
-  function formatDollars(cents) {
-    return `${groupDigits(cents / 100n)},${(cents % 100n).toString().padStart(2, "0")} $`;
+  // Выводит доллары или юани с двумя знаками после запятой.
+  function formatForeignAmount(minorUnits, symbol) {
+    return `${groupDigits(minorUnits / 100n)},${(minorUnits % 100n).toString().padStart(2, "0")} ${symbol}`;
   }
 
   // Показывает предупреждение о недоступном локальном хранилище.
@@ -139,26 +180,50 @@
     input.setAttribute("aria-invalid", message ? "true" : "false");
   }
 
-  // Обновляет конвертер и сохраняет корректный расчёт.
-  function renderConverter() {
-    const inTenge = direction === "usd-kzt";
-    const state = readConverter(rateInput.value, amountInput.value, direction);
+  // Подставляет курс выбранной валюты и обновляет подписи переключателей.
+  function showCurrency() {
+    const { name, symbol, example } = currencies[currency];
+    for (const button of currencyButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.currency === currency));
+    }
+    for (const button of directionButtons) {
+      button.textContent = button.dataset.direction === "to-kzt" ? `${name} → Тенге` : `Тенге → ${name}`;
+    }
+    byId("currency-symbol").textContent = symbol;
+    byId("rate-label").textContent = `Курс: ₸ за 1 ${symbol}`;
+    rateInput.placeholder = `Например, ${example}`;
+    rateInput.value = savedConverter.rates[currency];
+    touched.rate = false;
+  }
+
+  // Обновляет конвертер и сохраняет корректные данные после ввода.
+  function renderConverter(saveChanges = true) {
+    const inTenge = direction === "to-kzt";
+    const { symbol, resultLabel } = currencies[currency];
+    const rate = rateInput.value;
+    const amount = amountInput.value;
+    const state = readConverter(rate, amount, direction);
     const valid = state.converted !== undefined;
     for (const button of directionButtons) {
       button.setAttribute("aria-pressed", String(button.dataset.direction === direction));
     }
-    byId("amount-label").textContent = inTenge ? "Сумма, $" : "Сумма, ₸";
+    byId("rate-hint").textContent = state.errors.rate ? "Введите курс вручную" : "Введён вручную";
+    byId("rate-hint").hidden = Boolean(touched.rate && state.errors.rate);
+    byId("amount-label").textContent = inTenge ? `Сумма, ${symbol}` : "Сумма, ₸";
     amountInput.inputMode = inTenge ? "decimal" : "numeric";
     amountInput.placeholder = inTenge ? "Например, 20" : "Например, 10 000";
-    byId("converted-label").textContent = inTenge ? "Сумма в тенге" : "Сумма в долларах";
+    byId("converted-label").textContent = inTenge ? "Сумма в тенге" : resultLabel;
     showFieldError(rateInput, "rate-error", state.errors.rate, touched.rate);
     showFieldError(amountInput, "amount-error", state.errors.amount, touched.amount);
     byId("converter-result").hidden = !valid;
     byId("converter-empty").hidden = valid;
     byId("converted-value").textContent = valid
-      ? (inTenge ? formatTenge(state.converted) : formatDollars(state.converted))
+      ? (inTenge ? formatTenge(state.converted) : formatForeignAmount(state.converted, symbol))
       : "";
-    if (valid) save(CONVERTER_KEY, { rate: rateInput.value.trim(), amount: amountInput.value.trim(), direction });
+    if (saveChanges) {
+      savedConverter = converterSnapshot(savedConverter, { currency, direction, rate, amount }, state.errors);
+      save(CONVERTER_KEY, savedConverter);
+    }
     return state.errors;
   }
 
@@ -181,15 +246,8 @@
     return state.errors;
   }
 
-  const savedConverter = load(CONVERTER_KEY);
-  if (savedConverter && (savedConverter.direction === "usd-kzt" || savedConverter.direction === "kzt-usd")) {
-    const state = readConverter(savedConverter.rate, savedConverter.amount, savedConverter.direction);
-    if (state.converted !== undefined) {
-      rateInput.value = savedConverter.rate;
-      amountInput.value = savedConverter.amount;
-      direction = savedConverter.direction;
-    }
-  }
+  showCurrency();
+  amountInput.value = savedConverter.amount;
   const savedDiscount = load(DISCOUNT_KEY);
   if (savedDiscount && readDiscount(savedDiscount.price, savedDiscount.percent).total !== undefined) {
     priceInput.value = savedDiscount.price;
@@ -239,6 +297,15 @@
     input.addEventListener("focus", () => { acceptedValue = input.value; });
   }
 
+  for (const button of currencyButtons) {
+    // Меняет только иностранную валюту, сохраняя сумму и направление.
+    button.addEventListener("click", () => {
+      if (currency === button.dataset.currency) return;
+      currency = button.dataset.currency;
+      showCurrency();
+      renderConverter();
+    });
+  }
   for (const button of directionButtons) {
     // Переключает направление конвертации.
     button.addEventListener("click", () => {
@@ -1448,7 +1515,7 @@
     });
   }
 
-  renderConverter();
+  renderConverter(false);
   renderDiscount();
   initCalculator();
   initNotes();
