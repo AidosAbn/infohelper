@@ -74,7 +74,7 @@ export default function Feedback() {
             onChange={change} error={status === 'error' && errors[name]} />
         ))}
         <div className="col-span-full flex flex-wrap items-center gap-4">
-          <Button type="submit" className="px-6">Отправить</Button>
+          <Button type="submit" size="xl">Отправить</Button>
           <p role="status" className="text-success">{status === 'success' && 'Спасибо, сообщение получено'}</p>
         </div>
       </form>

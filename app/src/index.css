@@ -14,8 +14,8 @@
   --color-card-foreground: var(--color-foreground);
   --color-popover: #fff;
   --color-popover-foreground: var(--color-foreground);
-  --color-primary: #7c203a;
-  --color-primary-foreground: #fff;
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
   --color-secondary: #f8e4e8;
   --color-secondary-foreground: #701d37;
   --color-muted: #f7f3f4;
@@ -28,11 +28,14 @@
   --color-ring: var(--color-primary);
   --color-success: #24634d;
   --color-sky: #fbe9e0;
+  --radius-lg: var(--radius);
   --shadow-panel: 0 2px 5px #39132a08, 0 6px 18px #39132a04;
 }
 
 :root {
-  --radius: 12px;
+  --primary: #7c203a;
+  --primary-foreground: #ffffff;
+  --radius: 0.75rem;
   --secondary: var(--color-secondary);
   --foreground: var(--color-foreground);
   color-scheme: light;
