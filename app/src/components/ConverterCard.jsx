@@ -1,4 +1,4 @@
-import { ArrowLeftRight } from 'lucide-react'
+import { ArrowLeftRight, RefreshCw } from 'lucide-react'
 import { formatForeignAmount, formatTenge } from '../lib/money'
 import { useConverterForm } from '../lib/useMoneyForm'
 import { Button } from './ui/button'
@@ -12,7 +12,8 @@ const currencies = [
 ]
 
 export default function ConverterCard() {
-  const { field, values, change, result, onSubmit, failed } = useConverterForm()
+  const { field, values, change, result, onSubmit, failed, source, status, refresh } = useConverterForm()
+  const loading = status === 'loading'
   const currency = currencies.find(item => item.code === values.currency)
   const inTenge = values.direction === 'to-kzt'
   const directions = [
@@ -36,8 +37,16 @@ export default function ConverterCard() {
               aria-pressed={values.direction === direction} onClick={() => change('direction', direction)}>{label}</Button>
           ))}
         </div>
-        <Field id="exchange-rate" label={`Курс, ₸ за 1 ${currency.symbol}`} placeholder={`Например, ${currency.example}`}
-          hint={result.errors.rate ? 'Введите курс вручную' : 'Введён вручную'} {...field('rate')} />
+        <div className="grid gap-2">
+          <Field id="exchange-rate" label={`Курс, ₸ за 1 ${currency.symbol}`} placeholder={`Например, ${currency.example}`}
+            hint={source} {...field('rate')} action={
+              <Button id="refresh-rate" type="button" variant="secondary" disabled={loading} onClick={refresh}>
+                <RefreshCw aria-hidden="true" className={loading ? 'motion-safe:animate-spin' : ''} />
+                {loading ? 'Обновляем курс…' : 'Обновить курс'}
+              </Button>
+            } />
+          {status === 'error' && <p role="status" className="text-sm text-destructive">Не удалось обновить курс</p>}
+        </div>
         <Field id="currency-amount" label={inTenge ? `Сумма, ${currency.symbol}` : 'Сумма, ₸'}
           placeholder={inTenge ? 'Например, 20' : 'Например, 10 000'}
           {...field('amount')} inputMode={inTenge ? 'decimal' : 'numeric'} />

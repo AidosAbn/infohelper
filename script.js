@@ -4,6 +4,7 @@
 (() => {
   const MAX_MONEY = BigInt(Number.MAX_SAFE_INTEGER);
   const CONVERTER_KEY = "infohelper.converter.v1";
+  const RATES_KEY = "infohelper.rates.v1";
   const DISCOUNT_KEY = "infohelper.discount.v1";
   const currencies = {
     USD: { name: "Доллары", symbol: "$", example: "500", resultLabel: "Сумма в долларах" },
@@ -12,6 +13,7 @@
   // Находит элемент страницы по его идентификатору.
   const byId = (id) => document.getElementById(id);
   const rateInput = byId("exchange-rate");
+  const refreshRateButton = byId("refresh-rate");
   const amountInput = byId("currency-amount");
   const priceInput = byId("product-price");
   const percentInput = byId("discount-percent");
@@ -73,6 +75,72 @@
     return { errors, converted };
   }
 
+  const bankDate = new Intl.DateTimeFormat("ru-RU", {
+    timeZone: "Asia/Almaty", day: "2-digit", month: "2-digit", year: "numeric",
+  });
+  let bankRates = readBankRates(load(RATES_KEY));
+  let ratesFresh = false;
+  let manualRate = false;
+  let pendingRates = null;
+
+  // Принимает только полную пару курсов с действительной датой не позднее сегодняшней.
+  function readBankRates(record) {
+    if (typeof record?.date !== "string" || !/^\d{2}\.\d{2}\.\d{4}$/.test(record.date)) return null;
+    const iso = record.date.split(".").reverse().join("-");
+    const date = Date.parse(iso);
+    if (!Number.isFinite(date) || bankDate.format(date) !== record.date ||
+        iso > bankDate.format(new Date()).split(".").reverse().join("-")) return null;
+    for (const code of ["USD", "CNY"]) {
+      const rate = record[code];
+      if (typeof rate !== "string" || !/^\d+(?:,\d+)?$/.test(rate) || parseDecimal(rate).error) return null;
+    }
+    return { date: record.date, USD: record.USD, CNY: record.CNY };
+  }
+
+  // Читает единственное текстовое поле в элементе ответа Нацбанка.
+  function bankField(element, name) {
+    const fields = element.querySelectorAll(":scope > " + name);
+    if (fields.length !== 1 || fields[0].childElementCount) throw new Error("Неверное поле курса");
+    return fields[0].textContent.trim();
+  }
+
+  // Проверяет XML и пересчитывает стоимость номинала в тенге за единицу валюты.
+  function parseBankRates(text) {
+    if (text.length > 200000 || /<!DOCTYPE/i.test(text)) throw new Error("Неверный ответ");
+    const xml = new DOMParser().parseFromString(text, "application/xml");
+    const root = xml.documentElement;
+    if (root.nodeName !== "rates" || xml.querySelector("parsererror")) throw new Error("Неверный XML");
+    const date = bankField(root, "date");
+    if (date !== bankDate.format(new Date())) throw new Error("Курс за другую дату");
+    const rates = { date };
+    for (const item of root.querySelectorAll(":scope > item")) {
+      const code = bankField(item, "title");
+      if (code !== "USD" && code !== "CNY") continue;
+      const value = bankField(item, "description").replace(",", ".");
+      const quantity = bankField(item, "quant");
+      if (rates[code] || !/^\d+(\.\d+)?$/.test(value) || !/^\d+$/.test(quantity) ||
+          !Number.isSafeInteger(Number(quantity)) || Number(quantity) <= 0) {
+        throw new Error("Неверный курс или номинал");
+      }
+      const rate = Number(value) / Number(quantity);
+      rates[code] = rate.toLocaleString("ru-RU", { useGrouping: false, maximumFractionDigits: 12 });
+    }
+    const checked = readBankRates(rates);
+    if (!checked) throw new Error("Нет корректной пары курсов");
+    return checked;
+  }
+
+  // Запрашивает оба курса без передачи данных формы, cookies и адреса страницы.
+  async function fetchBankRates() {
+    if (!navigator.onLine) throw new Error("Нет связи");
+    const response = await fetch("http://localhost:5173/api/rates", {
+      credentials: "omit", referrerPolicy: "no-referrer", redirect: "error",
+      cache: "no-store", signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) throw new Error("Курсы недоступны");
+    return parseBankRates(await response.text());
+  }
+
   // Восстанавливает курсы и читает старые расчёты, где был только доллар.
   function restoreConverter(saved) {
     const currency = saved?.currency === "CNY" ? "CNY" : "USD";
@@ -90,7 +158,8 @@
 
   // Сохраняет курсы независимо от суммы, а корректную сумму вместе с её направлением.
   function converterSnapshot(previous, { currency, direction, rate, amount }, errors) {
-    const rates = errors.rate ? previous.rates : { ...previous.rates, [currency]: rate.trim() };
+    // null означает официальный курс. Он хранится отдельно от ручных значений.
+    const rates = rate === null || errors.rate ? previous.rates : { ...previous.rates, [currency]: rate.trim() };
     const next = { currency, direction, rates };
     if (!errors.amount) {
       next.amount = amount.trim();
@@ -192,8 +261,45 @@
     byId("currency-symbol").textContent = symbol;
     byId("rate-label").textContent = `Курс: ₸ за 1 ${symbol}`;
     rateInput.placeholder = `Например, ${example}`;
-    rateInput.value = savedConverter.rates[currency];
+    manualRate = Boolean(savedConverter.rates[currency]);
+    rateInput.value = savedConverter.rates[currency] || bankRates?.[currency] || "";
     touched.rate = false;
+  }
+
+  // Объясняет, откуда взят курс, и показывает дату даже при работе без сети.
+  function rateSource() {
+    if (manualRate) return "Введён вручную";
+    if (!bankRates) return "Введите курс вручную";
+    return `${ratesFresh ? "" : "Сохранённый · "}Нацбанк РК · ${bankRates.date}`;
+  }
+
+  // Обновляет оба курса и снимает ручной выбор только для валюты, указанной при нажатии.
+  async function refreshRates(target = null) {
+    if (pendingRates) return;
+    pendingRates = { target };
+    refreshRateButton.disabled = true;
+    byId("refresh-rate-label").textContent = "Обновляем курс…";
+    byId("rate-update-error").hidden = true;
+    try {
+      bankRates = await fetchBankRates();
+      ratesFresh = true;
+      save(RATES_KEY, bankRates);
+      const code = pendingRates.target;
+      if (code) {
+        savedConverter.rates[code] = "";
+        save(CONVERTER_KEY, savedConverter);
+        if (code === currency) manualRate = false;
+      }
+      if (!manualRate) rateInput.value = bankRates[currency];
+    } catch {
+      ratesFresh = false;
+      byId("rate-update-error").hidden = false;
+    } finally {
+      pendingRates = null;
+      refreshRateButton.disabled = false;
+      byId("refresh-rate-label").textContent = "Обновить курс";
+      renderConverter(false);
+    }
   }
 
   // Обновляет конвертер и сохраняет корректные данные после ввода.
@@ -207,7 +313,7 @@
     for (const button of directionButtons) {
       button.setAttribute("aria-pressed", String(button.dataset.direction === direction));
     }
-    byId("rate-hint").textContent = state.errors.rate ? "Введите курс вручную" : "Введён вручную";
+    byId("rate-hint").textContent = rateSource();
     byId("rate-hint").hidden = Boolean(touched.rate && state.errors.rate);
     byId("amount-label").textContent = inTenge ? `Сумма, ${symbol}` : "Сумма, ₸";
     amountInput.inputMode = inTenge ? "decimal" : "numeric";
@@ -221,7 +327,8 @@
       ? (inTenge ? formatTenge(state.converted) : formatForeignAmount(state.converted, symbol))
       : "";
     if (saveChanges) {
-      savedConverter = converterSnapshot(savedConverter, { currency, direction, rate, amount }, state.errors);
+      const values = { currency, direction, rate: manualRate ? rate : null, amount };
+      savedConverter = converterSnapshot(savedConverter, values, state.errors);
       save(CONVERTER_KEY, savedConverter);
     }
     return state.errors;
@@ -285,6 +392,10 @@
         return;
       }
       acceptedValue = input.value;
+      if (field === "rate") {
+        manualRate = true;
+        if (pendingRates?.target === currency) pendingRates.target = null;
+      }
       touched[field] = true;
       render();
     });
@@ -297,6 +408,8 @@
     input.addEventListener("focus", () => { acceptedValue = input.value; });
   }
 
+  // Запрашивает курс для валюты, выбранной в момент нажатия.
+  refreshRateButton.addEventListener("click", () => refreshRates(currency));
   for (const button of currencyButtons) {
     // Меняет только иностранную валюту, сохраняя сумму и направление.
     button.addEventListener("click", () => {
@@ -1516,6 +1629,7 @@
   }
 
   renderConverter(false);
+  refreshRates();
   renderDiscount();
   initCalculator();
   initNotes();

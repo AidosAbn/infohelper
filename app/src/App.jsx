@@ -31,7 +31,7 @@ export default function App() {
       <Stocks />
       <Feedback />
       <footer className="text-center text-sm text-muted-foreground">
-        Расчёты, заметки и календарь работают без интернета. Для свежей погоды и графика нужна сеть.
+        Расчёты, заметки и календарь работают без интернета. Для обновления курсов, погоды и графика нужна сеть.
       </footer>
     </main>
   )

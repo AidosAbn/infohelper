@@ -66,7 +66,8 @@ export function restoreConverter(saved) {
 
 // Сохраняет курсы независимо от суммы, а корректную сумму вместе с её направлением.
 export function converterSnapshot(previous, { currency, direction, rate, amount }, errors) {
-  const rates = errors.rate ? previous.rates : { ...previous.rates, [currency]: rate.trim() };
+  // null означает официальный курс. Он хранится отдельно от ручных значений.
+  const rates = rate === null || errors.rate ? previous.rates : { ...previous.rates, [currency]: rate.trim() };
   const next = { currency, direction, rates };
   if (!errors.amount) {
     next.amount = amount.trim();

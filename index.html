@@ -218,10 +218,17 @@
             </div>
 
             <div class="field mb-6 min-w-0">
-              <label id="rate-label" for="exchange-rate" class="mb-2 block text-label-medium font-semibold text-on-surface">Курс: ₸ за 1 $</label>
+              <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <label id="rate-label" for="exchange-rate" class="text-label-medium font-semibold text-on-surface">Курс: ₸ за 1 $</label>
+                <button id="refresh-rate" type="button" class="flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-md border-0 bg-primary-container px-3 py-2 font-sans text-label-button text-on-primary-container hover:bg-secondary-container focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary disabled:cursor-default disabled:bg-surface-container disabled:text-on-surface-variant">
+                  <svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg>
+                  <span id="refresh-rate-label">Обновить курс</span>
+                </button>
+              </div>
               <input id="exchange-rate" type="text" inputmode="decimal" maxlength="48" placeholder="Например, 500" aria-describedby="rate-hint rate-error" spellcheck="false" class="min-h-11 min-w-11 w-full rounded-md font-sans border border-solid border-outline bg-surface text-on-surface hover:border-on-surface-variant focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary aria-invalid:border-error aria-invalid:hover:border-error aria-invalid:focus:border-error aria-invalid:focus-visible:outline-error transition-colors duration-150 motion-reduce:transition-none block px-4 py-2 placeholder:text-body-placeholder placeholder:text-on-surface-variant placeholder:opacity-100 h-[54px] text-body-input tabular-nums">
-              <p id="rate-hint" class="field-hint mt-2 mb-0 text-body-small text-on-surface-variant [overflow-wrap:anywhere]">Введите курс вручную</p>
+              <p id="rate-hint" role="status" class="field-hint mt-2 mb-0 text-body-small text-on-surface-variant [overflow-wrap:anywhere]">Введите курс вручную</p>
               <p id="rate-error" class="field-error mt-2 mb-0 text-body-small text-error [overflow-wrap:anywhere]" hidden></p>
+              <p id="rate-update-error" role="status" class="mt-2 mb-0 text-body-small text-error" hidden>Не удалось обновить курс</p>
             </div>
 
             <div class="field mb-6 min-w-0">
@@ -238,7 +245,7 @@
               <output id="converted-value" class="result-value block text-display-result tracking-number text-primary tabular-nums [overflow-wrap:anywhere] max-[799px]:text-display-calculator" for="exchange-rate currency-amount"></output>
             </div>
           </div>
-          <p class="card-footnote mt-4 mb-0 text-label-compact text-on-surface-variant">Курс задаёте вы, результат обновляется сразу.</p>
+          <p class="card-footnote mt-4 mb-0 text-label-compact text-on-surface-variant">Можно ввести свой курс или обновить его по данным Нацбанка РК.</p>
         </section>
 
         <section id="basic-calculator" class="calculator basic-calculator col-start-1 row-start-2 flex min-w-0 flex-col rounded-xl border border-solid border-outline-variant bg-surface p-7 shadow-level-1 max-[799px]:rounded-lg max-[799px]:px-5 max-[799px]:py-[22px]" aria-labelledby="calculator-heading">
@@ -404,7 +411,7 @@
         <p id="feedback-status" class="mt-4 mb-0 text-body text-primary empty:mt-0" role="status"></p>
       </section>
 
-      <footer class="page-footer mt-8 flex items-baseline justify-center gap-2 text-body-small text-on-surface-variant max-[799px]:mt-6 max-[799px]:justify-start max-[799px]:text-label-compact"><span class="text-primary" aria-hidden="true">✓</span> Расчёты и заметки работают без интернета. Для свежей погоды нужна сеть.</footer>
+      <footer class="page-footer mt-8 flex items-baseline justify-center gap-2 text-body-small text-on-surface-variant max-[799px]:mt-6 max-[799px]:justify-start max-[799px]:text-label-compact"><span class="text-primary" aria-hidden="true">✓</span> Расчёты и заметки работают без интернета. Для обновления курсов, погоды и графика нужна сеть.</footer>
     </main>
 
     <dialog id="calendar-dialog" class="calendar-dialog w-[min(900px,calc(100%_-_32px))] max-w-none max-h-[calc(100vh_-_32px)] flex-col rounded-xl border border-solid border-outline-variant bg-surface p-0 text-on-surface shadow-level-3 open:flex supports-[height:100dvh]:max-h-[calc(100dvh_-_32px)] backdrop:bg-scrim/50 backdrop:backdrop-blur-dialog max-[759px]:w-[calc(100%_-_16px)] max-[759px]:max-h-[calc(100vh_-_16px)] max-[759px]:rounded-lg max-[759px]:supports-[height:100dvh]:max-h-[calc(100dvh_-_16px)]" aria-labelledby="calendar-heading" aria-describedby="calendar-description">
