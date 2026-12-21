@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#fbe9e0"/><stop offset="1" stop-color="#ffcfb2"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="white" stop-opacity="0"/><stop offset=".55" stop-color="white"/>
+    </linearGradient>
+    <mask id="edge"><rect width="720" height="240" fill="url(#fade)"/></mask>
+    <path id="fir" d="M0 0-4 11-2 10-7 20-3 19-9 30H9L3 19 7 20 2 10 4 11Z"/>
+  </defs>
+  <g mask="url(#edge)">
+    <rect width="720" height="240" fill="url(#sky)"/>
+    <circle cx="511" cy="91" r="55" fill="#fff5d7"/>
+    <path d="M302 68h108m-62-7h35m191 16h129m-112-7h52m-154 32h106" opacity=".8" stroke="#fff6ee" stroke-width="3" stroke-linecap="round"/>
+    <path fill="#e6a69d" d="M0 189 151 96l62 29 83-55 78 48 54-29 18 10 44-34 42 41 21-16 23 15 69-46 75 34v147H0Z"/>
+    <path fill="#c5838d" d="M111 196 282 84l33 20 48-30 31 26 55-62 24 26 9 1 41 46 15 11 39-20 69 34 74-12v116H111Z"/>
+    <path fill="#fff5ed" d="m394 100 55-62 24 26 9 1 41 46-40-28-14-3-18-24-4 21-9-10-26 30 6-14Zm-84 8 53-34 31 26-29-11-4 12-5-11Z"/>
+    <path fill="#a65e74" d="m141 211 132-61 39 4 71-45 11 9 55-80-17 55-32 35-12 37 96-54 31 15 40 6 77-57 88 38v127H141Z"/>
+    <path fill="#814961" d="m313 197 62-45 47-13 22 4 42-19 25 6 37-7 42 27 49-30 30-8 51-33v161H313Z"/>
+    <path fill="#713852" d="m594 169 8-71 1-55 2 55 9 71Zm1-71h17v6h-17zm1-8h15v5h-15zm4-15h7v11h-7z"/>
+    <path fill="#713852" d="M0 213c151-32 251-11 351-22s181-55 272-29l97-32v110H0Z"/>
+    <path fill="#552940" d="M0 224c160-8 302-35 390-31s128 19 214-2l116-28v77H0Z"/>
+    <g fill="#552940">
+      <use href="#fir" x="373" y="169"/><use href="#fir" x="387" y="182"/>
+      <use href="#fir" x="547" y="178"/><use href="#fir" x="567" y="171"/>
+      <use href="#fir" x="631" y="165"/><use href="#fir" x="647" y="156"/>
+      <use href="#fir" x="687" y="151"/><use href="#fir" transform="translate(706 120) scale(1.9)"/>
+    </g>
+  </g>
+</svg>
